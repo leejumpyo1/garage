@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.6.2"
+  VERSION: "1.6.3"
 };
 
 /* ---------- utils ---------- */
@@ -82,12 +82,12 @@ const Demo={
 const ST={log:"car_log",cfg:"car_cfg",car:"car_info",driver:"car_driver"};
 function fromSheet(e){const t=String(e.type||"");const n=jp(e.note,{})||{};
   const b={id:String(e.id),car:String(e.place||""),date:String(e.date||""),by:String(e.by||e.who||""),createdAt:+e.createdAt||0,updatedAt:+e.updatedAt||0};
-  if(t==="car_log")return Object.assign(b,{type:"log",data:{kind:e.repeat==="service"?"service":"fuel",amount:+n.amount||0,liters:+n.liters||0,odo:+n.odo||0,cat:n.cat||"",memo:e.title||""}});
+  if(t==="car_log")return Object.assign(b,{type:"log",data:{kind:e.repeat==="service"?"service":"fuel",amount:+n.amount||0,liters:+n.liters||0,ppl:+n.ppl||0,odo:+n.odo||0,cat:n.cat||"",memo:e.title||""}});
   if(t==="car_cfg")return Object.assign(b,{type:"cfg",data:n});
   if(t==="car_info")return Object.assign(b,{type:"car",data:n});
   if(t==="car_driver")return Object.assign(b,{type:"driver",data:n});
   return null}
-function toSheet(r){const d=r.data||{};const note=r.type==="log"?{amount:d.amount,liters:d.liters,odo:d.odo,cat:d.cat}:d;
+function toSheet(r){const d=r.data||{};const note=r.type==="log"?{amount:d.amount,liters:d.liters,ppl:d.ppl||0,odo:d.odo,cat:d.cat}:d;
   return{id:r.id,type:ST[r.type],title:r.type==="log"?(d.memo||""):(d.name||""),date:r.date||today(),time:"",endTime:"",place:r.car||"",note:JSON.stringify(note),who:r.by||"",repeat:r.type==="log"?d.kind:"",doneOn:{},by:r.by||"",createdAt:r.createdAt,updatedAt:r.updatedAt}}
 const Sheets={
   async load(){const r=await tfetch(SESS.url+"?action=list&key="+encodeURIComponent(SESS.key)+"&t="+Date.now());if(!r||!r.ok)throw new Error(r&&r.error||"server");return(r.events||[]).map(fromSheet).filter(Boolean)},
@@ -366,7 +366,7 @@ function buildModals(){
   $("modals").innerHTML=
   '<div class="back" id="pitM"><form novalidate class="modal" id="pitF" autocomplete="off"><div class="mh"><h3 id="pitT"></h3><div class="seg" id="pitKind" style="flex:0 0 11rem"><button type="button" data-k="fuel" class="on"></button><button type="button" data-k="service">'+T("정비","Сервис","Service")+'</button></div><button type="button" class="ibtn x" data-close aria-label="close">✕</button></div>'+
    '<div class="f"><div class="pick" id="pitCar"></div></div><div id="pitSvc" class="f hide"><label>'+T("항목","Что сделали","Item")+'</label><div class="pick" id="pitCats"></div></div>'+
-   '<div class="r2"><div class="f"><label for="pAmt">'+T("금액 (원)","Сумма (₩)","Amount (₩)")+'</label><input id="pAmt" class="bigin" inputmode="numeric" placeholder="0"></div><div class="f" id="pLitW"><label for="pLit" id="pLitL"></label><input id="pLit" inputmode="decimal" placeholder="35.2"></div></div>'+
+   '<div class="r2"><div class="f"><label for="pAmt">'+T("금액 (원)","Сумма (₩)","Amount (₩)")+'</label><input id="pAmt" class="bigin" inputmode="numeric" placeholder="0"></div><div class="f" id="pLitW"><label for="pLit" id="pLitL"></label><input id="pLit" class="bigin" inputmode="numeric" placeholder="1 785"></div></div>'+
    '<div class="r2"><div class="f"><label for="pOdo">'+T("주행거리 km (선택)","Пробег, км (необяз.)","Odometer km (optional)")+'</label><input id="pOdo" inputmode="numeric"></div><div class="f"><label for="pDate">'+T("날짜","Дата","Date")+'</label><input id="pDate" type="date"></div></div>'+
    '<div class="f"><label for="pMemo">'+T("메모 (선택)","Заметка (необяз.)","Note (optional)")+'</label><input id="pMemo" maxlength="60" placeholder="'+T("예: 셀프주유, 타이어 4개","напр.: самообслуживание, 4 шины","e.g. self-service, 4 tires")+'"></div>'+btns("pDel")+'</form></div>'+
   '<div class="back" id="carM"><form novalidate class="modal" id="carF" autocomplete="off"><div class="mh"><h3 id="carT"></h3><button type="button" class="ibtn x" data-close aria-label="close">✕</button></div>'+
@@ -421,12 +421,12 @@ let C={key:null,body:"sedan",color:COLORS[0],fuel:"휘발유",owner:"",arm:false
 let D={key:null,av:"😎",lic:"",car:""};
 let cycCar=null;
 function pitKind(k){P.kind=k;[...$("pitKind").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("pitSvc").classList.toggle("hide",k!=="service");$("pLitW").style.visibility=k==="fuel"?"":"hidden";
-  const ev=isEV(P.car);$("pitKind").children[0].textContent=fuelWord(P.car);$("pitT").textContent=k==="fuel"?(ev?"⚡ ":"⛽ ")+fuelWord(P.car):"🔧 "+T("정비","Сервис","Service");$("pLitL").textContent=ev?T("kWh (선택)","кВт·ч (необяз.)","kWh (optional)"):T("리터 (선택)","Литры (необяз.)","Liters (optional)")}
-function pitCar(c){P.car=c;$("pitCar").innerHTML=cars().map(x=>'<button type="button" data-pc="'+esc(x.key)+'" class="'+(x.key===c?"on":"")+'">'+esc(x.name)+'</button>').join("");const o=odoNow(c);$("pOdo").placeholder=o?T("마지막 ","Было ","Last ")+num(o.odo):"85,000";pitKind(P.kind)}
+  const ev=isEV(P.car);$("pitKind").children[0].textContent=fuelWord(P.car);$("pitT").textContent=k==="fuel"?(ev?"⚡ ":"⛽ ")+fuelWord(P.car):"🔧 "+T("정비","Сервис","Service");$("pLitL").textContent=ev?T("","Цена за кВт·ч (₩)","Price per kWh (₩)"):T("","Цена за литр (₩)","Price per liter (₩)")}
+function pitCar(c){P.car=c;$("pitCar").innerHTML=cars().map(x=>'<button type="button" data-pc="'+esc(x.key)+'" class="'+(x.key===c?"on":"")+'">'+esc(x.name)+'</button>').join("");const lp=logs(c).filter(x=>x.kind==="fuel"&&(x.ppl||x.liters)).pop();$("pLit").placeholder=lp?num(lp.ppl||Math.round(lp.amount/lp.liters)):"1 785";const o=odoNow(c);$("pOdo").placeholder=o?T("마지막 ","Было ","Last ")+num(o.odo):"85,000";pitKind(P.kind)}
 function pitCats(){$("pitCats").innerHTML=SVC.map(([e,n])=>'<button type="button" data-pk="'+n+'" class="'+(n===P.cat?"on":"")+'">'+e+" "+catN(n)+'</button>').join("")}
 function openPit(id,kind,cat,car){const r=id?RECS.get(id):null,x=r?lg(r):null;P.id=r?r.id:null;P.cat=x&&x.cat?x.cat:(cat||"엔진오일");P.kind=x?x.kind:(kind||"fuel");
   pitCar(x?x.car:(car||(V.car&&V.car!=="all"?V.car:curCar())));pitCats();
-  $("pAmt").value=x&&x.amount?num(x.amount):"";$("pLit").value=x&&x.liters?x.liters:"";$("pOdo").value=x&&x.odo?num(x.odo):"";$("pMemo").value=x?x.memo||"":"";$("pDate").value=x?x.date:today();
+  $("pAmt").value=x&&x.amount?num(x.amount):"";$("pLit").value=x&&x.kind==="fuel"?(x.ppl?num(x.ppl):(x.liters&&x.amount?num(Math.round(x.amount/x.liters)):"")):"";$("pOdo").value=x&&x.odo?num(x.odo):"";$("pMemo").value=x?x.memo||"":"";$("pDate").value=x?x.date:today();
   P.arm=false;$("pDel").className="del"+(r?"":" hide");$("pDel").textContent=T("삭제","Удалить","Delete");$("pitM").classList.add("show")}
 function fx(t,s,x,big,cls){const f=$("fx");f.innerHTML='<div class="ring"></div><div class="t '+(cls||"")+'">'+t+'</div><div class="s">'+esc(s)+'</div><div class="x">'+esc(x)+'</div>';f.classList.add("show");buzz(big?[30,60,30,60,90]:[20,40,20]);clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove("show"),1700)}
 $("fx").addEventListener("click",()=>$("fx").classList.remove("show"));
@@ -465,12 +465,12 @@ function bindModals(){
   $("pitKind").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pitKind(b.dataset.k)});
   $("pitCar").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(b)pitCar(b.dataset.pc)});
   $("pitCats").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b){P.cat=b.dataset.pk;pitCats()}});
-  ["pAmt","pOdo"].forEach(i=>$(i).addEventListener("input",()=>fmtIn($(i))));
-  $("pitF").addEventListener("submit",e=>{e.preventDefault();const amount=numOf($("pAmt")),odo=numOf($("pOdo")),liters=Number(String($("pLit").value).replace(",",".").replace(/[^\d.]/g,""))||0;
+  ["pAmt","pOdo","pLit"].forEach(i=>$(i).addEventListener("input",()=>fmtIn($(i))));
+  $("pitF").addEventListener("submit",e=>{e.preventDefault();const amount=numOf($("pAmt")),odo=numOf($("pOdo")),ppl=numOf($("pLit")),liters=ppl&&amount?+(amount/ppl).toFixed(2):0;
     if(!amount&&!odo){$("pAmt").focus();return}
     const prev=P.id?RECS.get(P.id):null,me=SESS.me,lv0=lvOf(xpOf(me));
     put({id:prev?prev.id:"car"+uid(),type:"log",car:P.car,date:$("pDate").value||today(),by:prev?prev.by:me,createdAt:prev?prev.createdAt:0,
-      data:{kind:P.kind,amount,liters:P.kind==="fuel"?liters:0,odo,cat:P.kind==="service"?P.cat:"",memo:$("pMemo").value.trim()}});
+      data:{kind:P.kind,amount,liters:P.kind==="fuel"?liters:0,ppl:P.kind==="fuel"?ppl:0,odo,cat:P.kind==="service"?P.cat:"",memo:$("pMemo").value.trim()}});
     $("pitM").classList.remove("show");
     if(prev){toast(T("수정했어요","Изменено","Updated"));return}
     const gain=(P.kind==="service"?25+(TRACK.includes(P.cat)?15:0):10)+(odo?5:0),lv1=lvOf(xpOf(me));
