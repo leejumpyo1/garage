@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.3"
+  VERSION: "1.3.1"
 };
 
 /* ---------- utils ---------- */
@@ -549,7 +549,13 @@ function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만
   s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo">RED<i>LINE</i></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
 function paintLangs(step){$("sLangs").innerHTML=[["ko","한국어"],["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("");
   $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
-function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");
+// 위쪽 빈 공간(언어 버튼 아래 ~ 폼 위)을 로고+타코미터로 꽉 채움
+function placeLockup(){const st=$("start"),lk=$("lockup"),p=$("authp");if(!lk||!p)return;
+  if(!st.classList.contains("up")){lk.style.top="";lk.style.transform="";return}
+  const top=$("sLangs").offsetTop+$("sLangs").offsetHeight+14,bottom=p.offsetTop-18,avail=bottom-top,h=lk.offsetHeight||1;
+  const sc=Math.max(.45,Math.min(1.3,avail/h));lk.style.top=Math.round(top+(avail-h*sc)/2)+"px";lk.style.transform="translateY(0) scale("+sc.toFixed(3)+")"}
+window.addEventListener("resize",()=>requestAnimationFrame(placeLockup));
+function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");requestAnimationFrame(()=>requestAnimationFrame(placeLockup));
   if(step==="intro"){st.classList.remove("up");p.innerHTML="";clearTimeout(introT);introT=setTimeout(()=>renderStart("auth"),2600);return}
   st.classList.add("up");
   if(step==="auth"){
@@ -603,7 +609,7 @@ async function cloudGarages(user,showList){
   p.innerHTML='<div class="h">'+T("내 차고","Мои гаражи","My garages")+' <span class="en">GARAGES</span></div>'+
    gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>👥 '+g.members+'</small></span></button>').join("")+
    '<div class="f" style="margin-top:10px"><label>'+T("새 차고 만들기","Создать гараж","Create a garage")+'</label><div class="row2"><input id="gNew" placeholder="'+T("예: 우리집 차고","напр.: Семейный гараж","e.g. Family garage")+'" maxlength="24"><button class="go sm" data-gact="new">＋</button></div></div>'+
-   '<div class="f"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><div class="row2"><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"><button class="go sm" data-gact="join">→</button></div></div><div class="err" id="gErr"></div>';
+   '<div class="f"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><div class="row2"><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"><button class="go sm" data-gact="join">→</button></div></div><div class="err" id="gErr"></div>';requestAnimationFrame(placeLockup);
   p.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
     if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
     if(b.dataset.gact==="new"){const r=await sbc().rpc("create_garage",{p_name:$("gNew").value.trim()||T("우리 차고","Наш гараж","Our garage")});if(r.error){$("gErr").textContent="Error";return}g=r.data}

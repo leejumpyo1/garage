@@ -233,7 +233,7 @@ input[type=date]{color-scheme:dark;-webkit-appearance:none;appearance:none}
 .start.show{display:block}
 .start .floor{position:absolute;left:-50%;right:-50%;bottom:0;height:34%;background:repeating-linear-gradient(90deg,rgba(62,242,255,.25) 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,rgba(62,242,255,.2) 0 1px,transparent 1px 18px);transform:perspective(180px) rotateX(58deg);transform-origin:bottom;-webkit-mask:linear-gradient(0deg,#000 30%,transparent);mask:linear-gradient(0deg,#000 30%,transparent)}
 .start .in{position:relative;max-width:440px;height:100%;margin:0 auto;padding:calc(var(--safe-t) + 18px) 18px calc(18px + var(--safe-b));display:flex;flex-direction:column;overflow:auto;scrollbar-width:none}
-.big-logo{text-align:center;font-family:var(--hud);font-weight:900;font-size:clamp(40px,13vw,58px);letter-spacing:6px;color:#fff;text-shadow:0 0 18px rgba(255,59,78,.95),0 0 44px rgba(255,59,78,.6);margin-top:4px}
+.big-logo{text-align:center;font-family:var(--hud);font-weight:900;font-size:clamp(42px,14vw,66px);letter-spacing:6px;color:#fff;text-shadow:0 0 18px rgba(255,59,78,.95),0 0 44px rgba(255,59,78,.6);margin-top:4px}
 .big-logo i{font-style:normal;color:var(--r)}
 .tacho{display:block;margin:4px auto 0;width:min(56vw,220px)}
 .tag{text-align:center;font-family:var(--hud);font-size:10px;letter-spacing:3px;color:var(--c);margin-top:6px;text-transform:uppercase}
@@ -286,16 +286,17 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 
 /* ---------- intro → auth ---------- */
 .start .in{overflow:hidden}
-#sLangs{position:absolute;right:16px;top:calc(var(--safe-t) + 12px);z-index:3;margin:0}
+#sLangs{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 10px);z-index:3;margin:0}
 .lockup{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);transition:top .9s cubic-bezier(.7,0,.2,1),transform .9s cubic-bezier(.7,0,.2,1);text-align:center;z-index:2}
-.start.up .lockup{top:calc(var(--safe-t) + 34px);transform:translateY(0) scale(.72);transform-origin:top center}
-.lockup .tacho{width:min(64vw,250px);margin-top:10px}
-.start.up .lockup .tag{opacity:.0;transition:opacity .4s}
+.lockup{transform-origin:top center}
+.start.up .lockup{top:calc(var(--safe-t) + 56px);transform:translateY(0) scale(.8)}
+.lockup .tacho{width:min(72vw,300px);margin-top:12px}
+
 .needle{transform-origin:100px 100px;transform:rotate(-90deg);animation:rev 2.2s cubic-bezier(.3,0,.2,1) .3s forwards}
 @keyframes rev{0%{transform:rotate(-90deg)}45%{transform:rotate(78deg)}60%{transform:rotate(70deg)}100%{transform:rotate(-8deg)}}
 .start.up .needle{animation:idle 2.4s ease-in-out infinite alternate;transform:rotate(-8deg)}
 @keyframes idle{from{transform:rotate(-12deg)}to{transform:rotate(-4deg)}}
-.authp{position:absolute;left:18px;right:18px;bottom:calc(18px + var(--safe-b));top:calc(var(--safe-t) + 230px);display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transform:translateY(30px);pointer-events:none;transition:opacity .5s .55s,transform .5s .55s;max-width:420px;margin:0 auto;overflow:auto;scrollbar-width:none}
+.authp{position:absolute;left:18px;right:18px;bottom:calc(18px + var(--safe-b));max-height:calc(100% - 200px);display:flex;flex-direction:column;opacity:0;transform:translateY(30px);pointer-events:none;transition:opacity .5s .55s,transform .5s .55s;max-width:420px;margin:0 auto;overflow:auto;scrollbar-width:none}
 .start.up .authp{opacity:1;transform:none;pointer-events:auto}
 .seg.wide{display:flex;margin-bottom:6px}.seg.wide button{flex:1;padding:11px;font-size:14px}
 .chk{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--txt)}
@@ -307,7 +308,7 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 .alt button{color:var(--sub);font-weight:700;padding:6px}
 .row2{display:flex;gap:6px}.row2 input{flex:1}
 .btns .go.sm,.go.sm{flex:0 0 52px;width:52px;height:42px;background:var(--c);color:#001218;font-weight:900;font-size:18px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-@media (max-height:700px){.authp{top:calc(var(--safe-t) + 190px)}.start.up .lockup{transform:translateY(0) scale(.6);top:calc(var(--safe-t) + 22px)}}
+.start.up .lockup .tag{margin-top:10px}
 </style>
 </head>
 <body>
@@ -347,7 +348,7 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.3"
+  VERSION: "1.3.1"
 };
 
 /* ---------- utils ---------- */
@@ -890,7 +891,13 @@ function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만
   s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo">RED<i>LINE</i></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
 function paintLangs(step){$("sLangs").innerHTML=[["ko","한국어"],["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("");
   $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
-function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");
+// 위쪽 빈 공간(언어 버튼 아래 ~ 폼 위)을 로고+타코미터로 꽉 채움
+function placeLockup(){const st=$("start"),lk=$("lockup"),p=$("authp");if(!lk||!p)return;
+  if(!st.classList.contains("up")){lk.style.top="";lk.style.transform="";return}
+  const top=$("sLangs").offsetTop+$("sLangs").offsetHeight+14,bottom=p.offsetTop-18,avail=bottom-top,h=lk.offsetHeight||1;
+  const sc=Math.max(.45,Math.min(1.3,avail/h));lk.style.top=Math.round(top+(avail-h*sc)/2)+"px";lk.style.transform="translateY(0) scale("+sc.toFixed(3)+")"}
+window.addEventListener("resize",()=>requestAnimationFrame(placeLockup));
+function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");requestAnimationFrame(()=>requestAnimationFrame(placeLockup));
   if(step==="intro"){st.classList.remove("up");p.innerHTML="";clearTimeout(introT);introT=setTimeout(()=>renderStart("auth"),2600);return}
   st.classList.add("up");
   if(step==="auth"){
@@ -944,7 +951,7 @@ async function cloudGarages(user,showList){
   p.innerHTML='<div class="h">'+T("내 차고","Мои гаражи","My garages")+' <span class="en">GARAGES</span></div>'+
    gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>👥 '+g.members+'</small></span></button>').join("")+
    '<div class="f" style="margin-top:10px"><label>'+T("새 차고 만들기","Создать гараж","Create a garage")+'</label><div class="row2"><input id="gNew" placeholder="'+T("예: 우리집 차고","напр.: Семейный гараж","e.g. Family garage")+'" maxlength="24"><button class="go sm" data-gact="new">＋</button></div></div>'+
-   '<div class="f"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><div class="row2"><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"><button class="go sm" data-gact="join">→</button></div></div><div class="err" id="gErr"></div>';
+   '<div class="f"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><div class="row2"><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"><button class="go sm" data-gact="join">→</button></div></div><div class="err" id="gErr"></div>';requestAnimationFrame(placeLockup);
   p.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
     if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
     if(b.dataset.gact==="new"){const r=await sbc().rpc("create_garage",{p_name:$("gNew").value.trim()||T("우리 차고","Наш гараж","Our garage")});if(r.error){$("gErr").textContent="Error";return}g=r.data}
