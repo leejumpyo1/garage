@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.6.1"
+  VERSION: "1.6.2"
 };
 
 /* ---------- utils ---------- */
@@ -293,7 +293,7 @@ function rGarage(v){
   const head='<div class="ttl"><span class="lbl">'+esc([c.model,c.year].filter(Boolean).join(" · ")||"VEHICLE")+'</span><b>'+esc(c.name)+'</b></div><div class="odo"><span class="lbl sub">ODOMETER</span><div class="dg">'+(o?String(o.odo).padStart(6,"0"):"------")+'</div></div>'+
     (c.plate?'<div class="plate">'+esc(c.plate)+'</div>':"")+'<div class="tools"><button data-photo="'+esc(k)+'" aria-label="photo">'+IC.cam+'</button><button data-editcar="'+esc(k)+'" aria-label="tune">'+IC.tune+'</button></div>';
   const holo=ph?'<section class="holo ph"><img src="'+esc(ph)+'" alt=""><div class="tint"></div><div class="grid"></div><div class="reticle"></div><div class="scanbar"></div>'+brk+head+'</section>'
-    :'<section class="holo"><div class="reticle"></div><div class="floor"></div><div class="car">'+carSVG(c.body,c.color,"h",info)+'</div><div class="scanbar"></div>'+brk+head+'</section>';
+    :'<section class="holo nophoto"><div class="reticle"></div><div class="floor"></div><button class="np" data-photo="'+esc(k)+'">'+IC.cam+'<b>NO PHOTO</b><small>'+T("","Нажмите, чтобы добавить фото","Tap to add a photo")+'</small></button><div class="scanbar"></div>'+brk+head+'</section>';
   const insD=c.insExp?dayDiff(t,c.insExp):null,inspD=c.inspDue?dayDiff(t,c.inspDue):null;
   v.innerHTML=carChips(k)+holo+wantedBox(k)+
    '<section class="hud perf">'+gauge("CONDITION",cond==null?"--":cond+"%",cond==null?0:cond/100)+gauge("EFFICIENCY",eff?eff.toFixed(1)+'<small style="font-size:9px"> '+unit+'</small>':"--",eff/(isEV(k)?8:20),"w")+
@@ -339,7 +339,7 @@ function rStats(v){
   v.innerHTML=carChips(k,true)+
    '<div class="sbar"><div class="seg">'+[["week",T("주","Нед","W")],["month",T("월","Мес","M")],["year",T("년","Год","Y")]].map(([a,l])=>'<button data-per="'+a+'" class="'+(V.p===a?"on":"")+'">'+l+'</button>').join("")+'</div>'+
    '<div class="nav"><button data-nav="-1">‹</button><b>'+R.title+'</b><button data-nav="1"'+(R.from<=t&&R.to>=t?" disabled":"")+'>›</button></div></div>'+
-   '<div class="sum">'+tile("⛽ "+T("주유","Топливо","Fuel"),mshort(fW),"f")+tile("🔧 "+T("정비","Сервис","Service"),mshort(sW),"s")+tile("📏 KM",km?num(km):"--","k")+'</div>'+
+   '<div class="sum">'+tile("⛽ "+T("주유","Топливо","Fuel"),mshort(fW),"cf")+tile("🔧 "+T("정비","Сервис","Service"),mshort(sW),"cs")+tile("📏 KM",km?num(km):"--","ck")+'</div>'+
    '<div class="eff">EFF <b>'+(eff?eff.toFixed(1)+(ev?" km/kWh":" km/L"):"--")+'</b> · /KM <b>'+(per?won(per):"--")+'</b>'+(lit?' · <b>'+lit.toFixed(1)+(ev?"kWh":"L")+'</b>':"")+'</div>'+
    '<section class="hud chart">'+g+tip+'</section>'+
    '<section class="hud logbox"><div class="lbl">LOG · '+I.length+'</div><div class="list">'+
@@ -356,7 +356,7 @@ function rDriver(v){
    '<div class="xp"><div class="lv"><span>LV <b>'+lv+'</b></span><span>'+(xp-lo)+'/'+(hi-lo)+' XP</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div></div>'+
    (canEdit?'<button class="ibtn" data-editdrv="'+esc(k)+'" style="align-self:flex-start">'+IC.edit+'</button>':"")+'</div></section>'+
    '<div class="tiles t4">'+tile(T("면허","Права","Class"),esc(licN(d.lic)))+tile(T("경력","Стаж","Exp."),yrs!=null?yrs+T("년"," л"," y"):"—")+tile(T("갱신","Продл.","Renew"),d.renew?ddTag(dayDiff(t,d.renew)):"—")+tile(T("차","Авто","Car"),mc?esc(mc.name):"—")+'</div>'+
-   '<div class="sum">'+tile(T("기록","Записи","Records"),String(L.length),"k")+tile(lit?T("주유 L","Литры","Liters"):T("주유","Заправки","Refuels"),String(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length),"f")+tile(T("지출","Расходы","Spent"),mshort(spent),"s")+'</div>'+
+   '<div class="sum">'+tile(T("기록","Записи","Records"),String(L.length),"ck")+tile(lit?T("주유 L","Литры","Liters"):T("주유","Заправки","Refuels"),String(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length),"cf")+tile(T("지출","Расходы","Spent"),mshort(spent),"cs")+'</div>'+
    '<div class="ach">'+achievements(k).map(([e,n,s,on])=>'<div class="'+(on?"on":"lk")+'"><div class="e">'+e+'</div><b>'+n+'</b><small>'+s+'</small></div>').join("")+'</div>';
 }
 
@@ -437,7 +437,7 @@ function carPicks(){
   $("cFuel").innerHTML=FUELS.map(f=>'<button type="button" data-cf="'+f+'" class="'+(C.fuel===f?"on":"")+'">'+fuelN(f)+'</button>').join("");
   $("cOwner").innerHTML=drivers().map(d=>'<button type="button" data-co="'+esc(d.key)+'" class="'+(C.owner===d.key?"on":"")+'">'+(d.avatar||"")+" "+esc(d.name)+'</button>').join("");
   const pv=C.newPhoto?C.newPhoto.url:(!C.dropPhoto&&C.key?photoSrc(carOf(C.key)):null);
-  $("cPv").style.backgroundImage=pv?'url("'+pv+'")':"";$("cPv").textContent=pv?"":"🚗";$("cPhDel").classList.toggle("hide",!pv)}
+  $("cPv").style.backgroundImage=pv?'url("'+pv+'")':"";$("cPv").textContent=pv?"":"NO PHOTO";$("cPhDel").classList.toggle("hide",!pv)}
 function openCar(key){const c=key?carOf(key):null;C={key:c?c.key:null,body:c&&c.body||"sedan",color:c&&c.color||COLORS[0],fuel:c&&c.fuel||"휘발유",owner:c&&c.owner||SESS.me,arm:false,photo:c&&c.photo||"",newPhoto:null,dropPhoto:false};
   $("carT").textContent=c?"🔧 "+T("튜닝","Тюнинг","Tune")+" · "+c.name:"🏁 "+T("새 차 등록","Новая машина","New car");
   [["cName","name"],["cModel","model"],["cYear","year"],["cPlate","plate"],["cIns","insExp"],["cInsp","inspDue"],["cTire","tire"],["cOil","oil"],["cMemo","memo"]].forEach(([i,f])=>$(i).value=c&&c[f]||"");
