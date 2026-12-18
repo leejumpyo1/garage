@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0a0612">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GARAGE · 우리 차 관리</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0612;--bg2:#140a24;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--pink:#ff2e88;--orange:#ff8a3d;--teal:#19e6d4;--yellow:#ffd23f;--red:#ff3b4e;--green:#3dff9a;--txt:#f6efff;--sub:#a99bc4;
+--disp:"Bebas Neue","Black Han Sans",sans-serif;--kr:"Black Han Sans","Noto Sans KR",sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:15px;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,#3a0f4a 0%,rgba(10,6,18,0) 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--txt)}
+.wrap{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 8px) 14px calc(96px + var(--safe-b))}
+.hide{display:none!important}
+
+/* top */
+.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+.logo{font-family:var(--disp);font-size:30px;letter-spacing:1px;font-style:italic;line-height:1;background:linear-gradient(90deg,var(--yellow),var(--orange) 40%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;transform:skewX(-8deg)}
+.gname{font-size:12px;color:var(--sub);font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;position:relative}
+.ibtn.dot::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.net{font-size:11px;color:var(--sub);padding:4px 8px;border-radius:99px;background:var(--panel)}
+.net.off{color:var(--orange)}
+
+/* skew chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.sk{flex:0 0 auto;transform:skewX(-14deg);padding:9px 16px;background:var(--panel);border:1px solid var(--line);font-family:var(--kr);font-size:15px;letter-spacing:.3px;white-space:nowrap}
+.sk>span{display:inline-block;transform:skewX(14deg)}
+.sk.on{background:linear-gradient(90deg,var(--pink),var(--orange));border-color:transparent;color:#fff;box-shadow:0 4px 18px rgba(255,46,136,.35)}
+.sk.add{color:var(--teal);border-style:dashed}
+
+/* hero */
+.hero{position:relative;border-radius:22px;overflow:hidden;height:300px;background:linear-gradient(180deg,#1b0b33 0%,#5a1452 42%,#ff5e62 66%,#ffb347 74%,#1a0b2e 74.4%,#0d0618 100%);border:1px solid var(--line)}
+.hero .sun{position:absolute;left:50%;top:92px;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:linear-gradient(180deg,#ffe36e,#ff5e8a 70%);opacity:.9;
+  -webkit-mask:repeating-linear-gradient(180deg,#000 0 10px,transparent 10px 13px);mask:repeating-linear-gradient(180deg,#000 0 10px,transparent 10px 13px)}
+.hero .floor{position:absolute;left:-50%;right:-50%;bottom:0;height:78px;background:
+  repeating-linear-gradient(90deg,rgba(255,46,136,.55) 0 1px,transparent 1px 44px),repeating-linear-gradient(180deg,rgba(25,230,212,.45) 0 1px,transparent 1px 14px);transform:perspective(160px) rotateX(58deg);transform-origin:bottom}
+.hero .palm{position:absolute;bottom:76px;font-size:44px;filter:brightness(0) drop-shadow(0 0 0 #000);opacity:.85}
+.hero .car{position:absolute;left:4%;right:4%;bottom:14px}
+.hero .car svg{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+.hero .ttl{position:absolute;left:16px;top:14px;right:16px}
+.hero .ttl b{display:block;font-family:var(--kr);font-size:34px;line-height:1.05;font-style:italic;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(255,46,136,.6)}
+.hero .ttl small{font-size:12px;color:#ffd9ec;font-weight:700;letter-spacing:.5px}
+.hero .odo{position:absolute;right:14px;top:16px;text-align:right}
+.odo .dg{font-family:var(--disp);font-size:28px;letter-spacing:2px;color:var(--teal);text-shadow:0 0 12px rgba(25,230,212,.7);line-height:1}
+.odo small{display:block;font-size:10px;color:#ffd9ec;letter-spacing:2px}
+.plate{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#f2f4f8;color:#111;font-weight:900;font-size:12px;padding:2px 10px;border-radius:5px;border:2px solid #222;letter-spacing:1px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.h{display:flex;align-items:center;gap:8px;font-family:var(--kr);font-size:17px;margin-bottom:10px}
+.h .en{font-family:var(--disp);font-size:13px;letter-spacing:2px;color:var(--pink);font-style:italic}
+.h .sp{flex:1}
+.h .mini{font-family:"Noto Sans KR";font-size:12px;font-weight:700;color:var(--teal);padding:5px 10px;border-radius:99px;background:rgba(25,230,212,.1)}
+
+/* stat bars */
+.sb{display:grid;grid-template-columns:76px 1fr 78px;align-items:center;gap:10px;margin:9px 0}
+.sb .l{font-family:var(--disp);letter-spacing:1.5px;font-size:15px;color:var(--sub);font-style:italic}
+.sb .v{text-align:right;font-weight:900;font-size:14px}
+.bar{height:12px;background:rgba(255,255,255,.07);transform:skewX(-20deg);overflow:hidden;display:flex;gap:2px}
+.bar i{flex:1;background:rgba(255,255,255,.06)}
+.bar i.f{background:linear-gradient(90deg,var(--teal),#6effe9)}
+.bar.w i.f{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.bar.p i.f{background:linear-gradient(90deg,var(--pink),#ff7ab8)}
+
+/* wanted */
+.wanted{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(255,59,78,.18),rgba(255,138,61,.08));border:1px solid rgba(255,59,78,.35);width:100%;text-align:left}
+.wanted.ok{background:linear-gradient(90deg,rgba(61,255,154,.12),rgba(25,230,212,.06));border-color:rgba(61,255,154,.3)}
+.stars{font-size:20px;letter-spacing:2px;white-space:nowrap}
+.stars .on{color:var(--yellow);text-shadow:0 0 10px var(--yellow)}
+.stars .off{color:rgba(255,255,255,.15)}
+.wanted .m{flex:1;font-size:13px;font-weight:700}
+.wanted .m small{display:block;color:var(--sub);font-weight:400;font-size:12px;margin-top:2px}
+
+/* specs */
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spec div{background:rgba(0,0,0,.25);border-radius:12px;padding:9px 11px;min-width:0}
+.spec small{display:block;font-size:11px;color:var(--sub)}
+.spec b{display:block;font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd{font-family:var(--disp);letter-spacing:1px;font-size:15px;margin-left:4px}
+.dd.r{color:var(--red)}.dd.o{color:var(--orange)}.dd.g{color:var(--green)}
+
+/* missions */
+.mis{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:14px;background:rgba(0,0,0,.22);margin-top:8px;border-left:4px solid rgba(255,255,255,.15);position:relative}
+.mis .e{font-size:24px;width:34px;text-align:center}
+.mis .m{flex:1;min-width:0}
+.mis .m b{font-size:15px;display:block}
+.mis .m small{font-size:12px;color:var(--sub)}
+.mis .st{text-align:right;font-family:var(--disp);letter-spacing:1.5px;font-size:16px;font-style:italic;line-height:1.1}
+.mis .st small{display:block;font-family:"Noto Sans KR";font-style:normal;letter-spacing:0;font-size:11px;color:var(--sub);font-weight:700}
+.mis .pb{position:absolute;left:50px;right:12px;bottom:6px;height:3px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.mis .pb i{display:block;height:100%;background:var(--green)}
+.mis.due{border-left-color:var(--red);background:linear-gradient(90deg,rgba(255,59,78,.16),rgba(0,0,0,.22))}.mis.due .st{color:var(--red)}.mis.due .pb i{background:var(--red)}
+.mis.soon{border-left-color:var(--orange)}.mis.soon .st{color:var(--orange)}.mis.soon .pb i{background:var(--orange)}
+.mis.ok{border-left-color:var(--green)}.mis.ok .st{color:var(--green)}
+.mis.none .st{color:var(--teal)}
+.sec{font-family:var(--disp);letter-spacing:2px;color:var(--sub);font-size:14px;margin:16px 2px 0;font-style:italic}
+
+/* stats */
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:14px;color:var(--sub)}
+.seg button.on{background:linear-gradient(90deg,var(--pink),var(--orange));color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px}
+.nav button{width:38px;height:38px;border-radius:10px;background:var(--panel);font-size:20px}
+.nav button:disabled{opacity:.25}
+.nav b{font-family:var(--kr);font-size:18px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sum div{background:rgba(0,0,0,.25);border-radius:12px;padding:10px;text-align:center}
+.sum span{display:block;font-size:12px;color:var(--sub)}
+.sum b{display:block;font-family:var(--disp);font-size:24px;letter-spacing:1px;margin-top:2px}
+.sum .f b{color:var(--orange)}.sum .s b{color:var(--pink)}.sum .k b{color:var(--teal)}
+.eff{text-align:center;font-size:13px;color:var(--sub);margin:10px 0 4px}.eff b{color:var(--txt)}
+.chart svg{width:100%;height:auto;display:block}
+.tip{text-align:center;font-size:13px;margin-top:4px;min-height:18px}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .e{font-size:20px;width:28px;text-align:center}
+.row .m{flex:1;min-width:0}
+.row .t{display:block;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{display:block;font-size:12px;color:var(--sub)}
+.row .a{font-weight:900;font-size:14px}
+.empty{color:var(--sub);text-align:center;padding:18px;font-size:14px}
+
+/* driver */
+.dcard{position:relative;overflow:hidden;border-radius:22px;padding:18px;background:linear-gradient(135deg,#2a0d3d,#120720 60%);border:1px solid rgba(255,46,136,.35)}
+.dcard::before{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,46,136,.35),transparent 70%)}
+.dtop{display:flex;gap:14px;align-items:center;position:relative}
+.av{width:86px;height:96px;display:grid;place-items:center;font-size:48px;background:linear-gradient(160deg,var(--pink),var(--orange));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.dn b{display:block;font-family:var(--kr);font-size:28px;line-height:1.1}
+.dn i{display:block;color:#ffb3d6;font-size:13px;font-weight:700}
+.rank{display:inline-block;margin-top:6px;transform:skewX(-14deg);padding:3px 12px;background:var(--yellow);color:#1a0b2e;font-family:var(--disp);letter-spacing:2px;font-size:16px}
+.rank span{display:inline-block;transform:skewX(14deg)}
+.xp{margin-top:16px;position:relative}
+.xp .lv{display:flex;justify-content:space-between;font-family:var(--disp);letter-spacing:1.5px;font-size:15px;color:var(--sub)}
+.xp .lv b{color:var(--yellow);font-size:20px}
+.xpbar{height:14px;margin-top:4px;background:rgba(0,0,0,.4);transform:skewX(-20deg);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange),var(--pink));box-shadow:0 0 14px var(--orange)}
+.motto{margin-top:12px;font-size:13px;color:#ffd9ec;font-style:italic;position:relative}
+.ach{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ach div{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 6px;text-align:center;border:1px solid transparent}
+.ach div.on{border-color:rgba(255,210,63,.45);background:linear-gradient(180deg,rgba(255,210,63,.14),rgba(0,0,0,.2))}
+.ach div.lk{opacity:.35;filter:grayscale(1)}
+.ach .e{font-size:26px}
+.ach b{display:block;font-size:12px;margin-top:4px}
+.ach small{display:block;font-size:10px;color:var(--sub);margin-top:2px;line-height:1.3}
+
+/* tabbar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,6,18,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b))}
+.tabs .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.tab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;color:var(--sub);position:relative;min-width:0}
+.tab .i{font-size:21px;line-height:1.2}
+.tab .n{font-family:var(--disp);letter-spacing:1px;font-size:12.5px}
+.tab.on{color:var(--txt)}
+.tab.on .n{color:var(--yellow)}
+.tab .badge{position:absolute;top:0;left:50%;margin-left:6px;min-width:16px;height:16px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;padding:0 4px}
+.pit{justify-self:center;width:62px;height:62px;margin-top:-26px;border-radius:18px;transform:rotate(45deg);background:linear-gradient(135deg,var(--pink),var(--orange));box-shadow:0 6px 24px rgba(255,46,136,.55);display:grid;place-items:center}
+.pit span{transform:rotate(-45deg);font-size:28px;font-weight:900;color:#fff}
+
+/* modal */
+.back{position:fixed;inset:0;z-index:50;background:rgba(5,2,10,.7);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.back.show{display:flex}
+.modal{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1c0f2e,#120a1e);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + var(--safe-b));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mh h3{margin:0;flex:1;font-family:var(--kr);font-size:22px;font-weight:400;font-style:italic}
+.f{margin:10px 0}
+.f>label{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);outline:none;font-size:16px}
+.f input:focus{border-color:var(--pink)}
+.f input.big{font-size:24px;font-weight:900}
+input[type=date]{min-height:46px;color-scheme:dark}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{padding:8px 11px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:13px;font-weight:700}
+.pick button.on{border-color:var(--pink);background:rgba(255,46,136,.18);color:#fff}
+.sw{width:34px;height:34px;border-radius:50%!important;padding:0!important;border:2px solid rgba(255,255,255,.2)!important}
+.sw.on{outline:3px solid var(--yellow);outline-offset:2px}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btns button{flex:1;padding:14px;border-radius:14px;font-weight:900;font-size:16px;background:var(--panel);border:1px solid var(--line)}
+.btns .go{background:linear-gradient(90deg,var(--pink),var(--orange));border:0;color:#fff;flex:2}
+.btns .del{flex:0 0 auto;color:var(--red)}
+.btns .del.arm{background:var(--red);color:#fff}
+.note{font-size:12px;color:var(--sub);line-height:1.5}
+.cyc{display:grid;grid-template-columns:1fr 84px 26px 54px 34px;gap:6px;align-items:center;margin:6px 0;font-size:14px}
+.cyc input{padding:9px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);text-align:right;width:100%}
+.cyc small{color:var(--sub);font-size:11px}
+.menu button.it{display:flex;align-items:center;gap:12px;width:100%;padding:14px 6px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700;text-align:left}
+.code{font-family:var(--disp);font-size:34px;letter-spacing:6px;color:var(--yellow);text-align:center;padding:6px;background:rgba(0,0,0,.3);border-radius:12px}
+
+/* start screen */
+.start{position:fixed;inset:0;z-index:40;overflow:auto;background:linear-gradient(180deg,#12062a 0%,#4b1050 40%,#ff4e6a 62%,#ffb347 70%,#170a2a 70.3%,#0a0612 100%);display:none}
+.start.show{display:block}
+.start .floor{position:absolute;left:-50%;right:-50%;top:70%;height:30%;background:repeating-linear-gradient(90deg,rgba(255,46,136,.5) 0 1px,transparent 1px 50px),repeating-linear-gradient(180deg,rgba(25,230,212,.35) 0 1px,transparent 1px 20px);transform:perspective(200px) rotateX(50deg);transform-origin:top}
+.start .in{position:relative;max-width:440px;margin:0 auto;padding:calc(var(--safe-t) + 40px) 20px 40px;min-height:100%;display:flex;flex-direction:column}
+.big-logo{text-align:center;font-family:var(--disp);font-size:84px;line-height:.85;font-style:italic;letter-spacing:2px;background:linear-gradient(180deg,#fff7c2,var(--yellow) 35%,var(--orange) 60%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2a0a3a) drop-shadow(0 0 24px rgba(255,46,136,.6));transform:skewX(-8deg)}
+.tag{text-align:center;font-family:var(--kr);font-size:20px;margin-top:8px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.press{margin:auto auto 0;font-family:var(--disp);letter-spacing:4px;font-size:26px;animation:blink 1.2s infinite;padding:20px}
+@keyframes blink{50%{opacity:.25}}
+.panel{background:rgba(10,6,18,.88);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:22px;backdrop-filter:blur(10px)}
+.mode{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:left;margin-top:10px}
+.mode .e{font-size:28px}
+.mode b{display:block;font-size:16px}
+.mode small{color:var(--sub);font-size:12px}
+.err{color:var(--orange);font-size:13px;min-height:18px;margin-top:6px}
+.dsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dsel button{padding:16px 8px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.dsel .av{width:64px;height:72px;font-size:34px;margin:0 auto 8px}
+.dsel b{font-family:var(--kr);font-size:17px}
+
+/* fx */
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#fff;color:#1a0b2e;font-weight:900;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:90;font-size:14px;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.fx{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;background:radial-gradient(circle,rgba(10,6,18,.55),rgba(10,6,18,.85))}
+.fx.show{display:flex;pointer-events:auto}
+.fx .t{font-family:var(--disp);font-size:64px;line-height:.9;letter-spacing:2px;font-style:italic;text-align:center;color:var(--yellow);text-shadow:0 4px 0 #3a1500,0 0 30px rgba(255,210,63,.6);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.fx .t.lv{background:linear-gradient(180deg,#fff,var(--yellow),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #3a0a2a)}
+.fx .s{font-family:var(--kr);font-size:20px;margin-top:12px;animation:pop .5s .15s both}
+.fx .x{font-family:var(--disp);font-size:30px;color:var(--teal);letter-spacing:3px;margin-top:6px;animation:pop .5s .3s both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="logo">GARAGE</div>
+    <div class="gname" id="gName"></div>
+    <span class="net" id="net" hidden></span>
+    <button class="ibtn" id="menuBtn" aria-label="설정">⚙️</button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <div class="in">
+    <button class="tab" data-tab="garage"><span class="i">🏎️</span><span class="n">GARAGE</span></button>
+    <button class="tab" data-tab="missions"><span class="i">🎯</span><span class="n">MISSION</span></button>
+    <button class="pit" id="pitBtn" aria-label="기록 추가"><span>＋</span></button>
+    <button class="tab" data-tab="stats"><span class="i">📊</span><span class="n">STATS</span></button>
+    <button class="tab" data-tab="driver"><span class="i">🪪</span><span class="n">DRIVER</span></button>
+  </div>
+</nav>
+
+<!-- START -->
+<div class="start" id="start"><div class="floor"></div><div class="in" id="startIn"></div></div>
+
+<!-- PIT STOP -->
+<div class="back" id="pitM"><form class="modal" id="pitF" autocomplete="off">
+  <div class="mh"><h3 id="pitT">⛽ 주유</h3><div class="seg" id="pitKind" style="flex:0 0 10rem"><button type="button" data-k="fuel" class="on">주유</button><button type="button" data-k="service">정비</button></div></div>
+  <div class="f"><div class="pick" id="pitCar"></div></div>
+  <div id="pitSvc" class="f hide"><label>항목</label><div class="pick" id="pitCats"></div></div>
+  <div class="r2"><div class="f"><label for="pAmt">금액 (원)</label><input id="pAmt" class="big" inputmode="numeric" placeholder="0"></div>
+    <div class="f" id="pLitW"><label for="pLit" id="pLitL">리터 (선택)</label><input id="pLit" inputmode="decimal" placeholder="예: 35.2"></div></div>
+  <div class="r2"><div class="f"><label for="pOdo">주행거리 km (선택)</label><input id="pOdo" inputmode="numeric"></div>
+    <div class="f"><label for="pDate">날짜</label><input id="pDate" type="date"></div></div>
+  <div class="f"><label for="pMemo">메모 (선택)</label><input id="pMemo" maxlength="60" placeholder="예: 셀프주유, 타이어 4개"></div>
+  <div class="btns"><button type="button" class="del" id="pDel">삭제</button><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
+</form></div>
+
+<!-- CAR -->
+<div class="back" id="carM"><form class="modal" id="carF" autocomplete="off">
+  <div class="mh"><h3 id="carT">🔧 차량 튜닝</h3></div>
+  <div class="r2"><div class="f"><label for="cName">별명 / 이름</label><input id="cName" maxlength="20" placeholder="예: 쏘나타, 우리 레이"></div>
+    <div class="f"><label for="cModel">모델</label><input id="cModel" maxlength="30" placeholder="예: 기아 레이"></div></div>
+  <div class="r2"><div class="f"><label for="cYear">연식</label><input id="cYear" inputmode="numeric" maxlength="4" placeholder="2020"></div>
+    <div class="f"><label for="cPlate">번호판</label><input id="cPlate" maxlength="14" placeholder="12가 3456"></div></div>
+  <div class="f"><label>차종</label><div class="pick" id="cBody"></div></div>
+  <div class="f"><label>색상</label><div class="pick" id="cColor"></div></div>
+  <div class="f"><label>연료</label><div class="pick" id="cFuel"></div></div>
+  <div class="f"><label>주 운전자</label><div class="pick" id="cOwner"></div></div>
+  <div class="r2"><div class="f"><label for="cIns">보험 만기일</label><input id="cIns" type="date"></div>
+    <div class="f"><label for="cInsp">정기검사 기한</label><input id="cInsp" type="date"></div></div>
+  <div class="r2"><div class="f"><label for="cTire">타이어 규격</label><input id="cTire" maxlength="24" placeholder="215/55R17"></div>
+    <div class="f"><label for="cOil">엔진오일 규격</label><input id="cOil" maxlength="24" placeholder="5W-30"></div></div>
+  <div class="f"><label for="cMemo">메모</label><input id="cMemo" maxlength="80" placeholder="보험사, 정비소 연락처 등"></div>
+  <div class="btns"><button type="button" class="del" id="cDel">삭제</button><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
+</form></div>
+
+<!-- DRIVER -->
+<div class="back" id="drvM"><form class="modal" id="drvF" autocomplete="off">
+  <div class="mh"><h3>🪪 드라이버 프로필</h3></div>
+  <div class="f"><label>아바타</label><div class="pick" id="dAv"></div></div>
+  <div class="r2"><div class="f"><label for="dName">이름</label><input id="dName" maxlength="16" placeholder="이름"></div>
+    <div class="f"><label for="dNick">닉네임</label><input id="dNick" maxlength="20" placeholder="예: 새벽의 질주자"></div></div>
+  <div class="f"><label>면허 종류</label><div class="pick" id="dLic"></div></div>
+  <div class="r2"><div class="f"><label for="dLicD">면허 취득일</label><input id="dLicD" type="date"></div>
+    <div class="f"><label for="dRen">갱신·적성검사 기한</label><input id="dRen" type="date"></div></div>
+  <div class="f"><label>주 차량</label><div class="pick" id="dCar"></div></div>
+  <div class="f"><label for="dMotto">한마디</label><input id="dMotto" maxlength="40" placeholder="예: 안전운전이 최고의 튜닝"></div>
+  <div class="btns"><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
+</form></div>
+
+<!-- CYCLES -->
+<div class="back" id="cycM"><form class="modal" id="cycF" autocomplete="off">
+  <div class="mh"><h3 id="cycT">⚙ 교체 주기</h3></div>
+  <div class="note" style="margin:-4px 0 8px">둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함</div>
+  <div id="cycL"></div>
+  <div class="btns"><button type="button" id="cycReset">기본값</button><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
+</form></div>
+
+<!-- MENU -->
+<div class="back" id="menuM"><div class="modal menu">
+  <div class="mh"><h3>⚙️ 설정</h3><button class="ibtn" data-close>✕</button></div>
+  <div id="menuBody"></div>
+</div></div>
+
+<div class="fx" id="fx"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* =====================================================================
+   GARAGE · 우리 차 관리 — 하나의 앱, 차고(고객)마다 다른 데이터베이스
+   모드:  cloud  = Supabase (계정 · 차고별 데이터 분리 · 초대 코드)
+          sheets = 고객 자신의 Google 시트 + Apps Script (우리 달력과 호환)
+          demo   = 체험 모드 (휴대폰에만 저장)
+   ===================================================================== */
+const CFG = {
+  SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
+  SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37",  // 공개용 키 (RLS로 차고별 보호)
+};
+
+/* ---------- utils ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const jp=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
+const pad=n=>String(n).padStart(2,"0");
+const dsOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dsOf(new Date());
+const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,(b||1)-1,c||1)};
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const num=n=>Math.round(n).toLocaleString("ko-KR");
+const won=n=>num(n)+"원";
+const mshort=n=>n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,"")+"억":n>=1e4?String(Math.round(n/1e3)/10).replace(/\.0$/,"")+"만":num(n);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const numOf=el=>Number(String(el.value).replace(/[^\d.]/g,""))||0;
+const fmtIn=el=>{const v=String(el.value).replace(/[^\d]/g,"");el.value=v?Number(v).toLocaleString("ko-KR"):""};
+const sdate=d=>String(d).slice(2).replace(/-/g,".");
+const DOW=["일","월","화","수","목","금","토"];
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900)}
+function addMo(d,n){const x=parse(d),day=x.getDate(),r=new Date(x.getFullYear(),x.getMonth()+n,1);r.setDate(Math.min(day,new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return dsOf(r)}
+function shade(hex,p){let h=String(hex||"#888").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);let r=n>>16,g=n>>8&255,b=n&255;const t=p<0?0:255,a=Math.abs(p);r=Math.round((t-r)*a+r);g=Math.round((t-g)*a+g);b=Math.round((t-b)*a+b);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+
+/* ---------- constants ---------- */
+const SVC=[["🛢️","엔진오일"],["🛞","타이어"],["🛑","브레이크"],["🔋","배터리"],["🧽","세차"],["🪟","와이퍼"],["🌬️","에어컨필터"],["📋","정기검사"],["🛡️","보험·세금"],["🅿️","주차·통행료"],["🔧","수리"],["📦","기타"]];
+const EMO=Object.fromEntries(SVC.map(([e,n])=>[n,e]));
+const DEF={"엔진오일":[10000,12],"에어컨필터":[10000,12],"와이퍼":[0,12],"타이어":[50000,60],"브레이크":[40000,0],"배터리":[0,36],"정기검사":[0,24],"보험·세금":[0,12]};
+const TRACK=Object.keys(DEF);
+const BODIES=[["sedan","세단"],["suv","SUV"],["compact","경차·박스카"],["van","승합·밴"],["truck","트럭"]];
+const COLORS=["#f4f5f7","#1d1f24","#9aa3ad","#d7263d","#ff8a3d","#ffd23f","#2ec4b6","#3a86ff","#7b2cbf","#7fd8be"];
+const FUELS=["휘발유","경유","LPG","하이브리드","전기"];
+const LICS=["1종 대형","1종 보통","2종 보통","2종 오토","원동기"];
+const AVS=["😎","🧑‍✈️","🦊","🐯","🐼","🐰","🦁","🐺","👩","🧔","👱‍♀️","🤖"];
+
+/* ---------- session ---------- */
+let SESS=jp(ls.get("gar-sess"),null);
+const saveSess=()=>ls.set("gar-sess",JSON.stringify(SESS));
+const sid=()=>!SESS?"":SESS.mode==="cloud"?"c:"+SESS.garageId:SESS.mode==="sheets"?"s:"+SESS.url.slice(-30):"demo";
+
+/* ---------- backends ---------- */
+async function tfetch(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));return await r.json()}finally{clearTimeout(t)}}
+let demoMem=null;
+const Demo={
+  async load(){let a=jp(ls.get("gar-demo"),null)||demoMem;if(!a){a=seedDemo();demoMem=a;ls.set("gar-demo",JSON.stringify(a))}return a},
+  async save(r){const a=await this.load();const i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);demoMem=a;ls.set("gar-demo",JSON.stringify(a));return true},
+  async del(id){const a=(await this.load()).filter(x=>x.id!==id);demoMem=a;ls.set("gar-demo",JSON.stringify(a));return true}
+};
+// Google 시트 (우리 달력 Code.gs와 같은 형식: car_log / car_cfg / car_info / car_driver)
+const ST={log:"car_log",cfg:"car_cfg",car:"car_info",driver:"car_driver"};
+function fromSheet(e){const t=String(e.type||"");const n=jp(e.note,{})||{};
+  const b={id:String(e.id),car:String(e.place||""),date:String(e.date||""),by:String(e.by||e.who||""),createdAt:+e.createdAt||0,updatedAt:+e.updatedAt||0};
+  if(t==="car_log")return Object.assign(b,{type:"log",data:{kind:e.repeat==="service"?"service":"fuel",amount:+n.amount||0,liters:+n.liters||0,odo:+n.odo||0,cat:n.cat||"",memo:e.title||""}});
+  if(t==="car_cfg")return Object.assign(b,{type:"cfg",data:n});
+  if(t==="car_info")return Object.assign(b,{type:"car",data:n});
+  if(t==="car_driver")return Object.assign(b,{type:"driver",data:n});
+  return null}
+function toSheet(r){const d=r.data||{};const note=r.type==="log"?{amount:d.amount,liters:d.liters,odo:d.odo,cat:d.cat}:d;
+  return{id:r.id,type:ST[r.type],title:r.type==="log"?(d.memo||""):(d.name||""),date:r.date||today(),time:"",endTime:"",place:r.car||"",note:JSON.stringify(note),who:r.by||"",repeat:r.type==="log"?d.kind:"",doneOn:{},by:r.by||"",createdAt:r.createdAt,updatedAt:r.updatedAt}}
+const Sheets={
+  async load(){const r=await tfetch(SESS.url+"?action=list&key="+encodeURIComponent(SESS.key)+"&t="+Date.now());if(!r||!r.ok)throw new Error(r&&r.error||"server");return(r.events||[]).map(fromSheet).filter(Boolean)},
+  async post(p){const r=await tfetch(SESS.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:SESS.key},p))});return!!(r&&r.ok)},
+  save(r){return this.post({action:"save",event:toSheet(r)})},
+  del(id){return this.post({action:"delete",id})}
+};
+let sb=null;
+const cloudOn=()=>!!(CFG.SUPABASE_URL&&CFG.SUPABASE_KEY&&window.supabase);
+function sbc(){if(!sb&&cloudOn())sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);return sb}
+const Cloud={
+  async load(){const{data,error}=await sbc().from("records").select("*").eq("garage_id",SESS.garageId);if(error)throw error;
+    return data.map(x=>({id:x.id,type:x.type,car:x.car||"",date:x.date||"",by:x.by||"",data:x.data||{},createdAt:+x.created_at||0,updatedAt:+x.updated_at||0}))},
+  async save(r){const{error}=await sbc().from("records").upsert({garage_id:SESS.garageId,id:r.id,type:r.type,car:r.car||"",date:r.date||"",by:r.by||"",data:r.data||{},created_at:r.createdAt,updated_at:r.updatedAt},{onConflict:"garage_id,id"});return!error},
+  async del(id){const{error}=await sbc().from("records").delete().eq("garage_id",SESS.garageId).eq("id",id);return!error}
+};
+const BE=()=>SESS.mode==="cloud"?Cloud:SESS.mode==="sheets"?Sheets:Demo;
+
+/* ---------- store + offline queue ---------- */
+let RECS=new Map(),OUT=[],flushing=false,online=true,loadedOnce=false;
+function openStore(){RECS=new Map((jp(ls.get("gar-cache-"+sid()),[])).map(r=>[r.id,r]));OUT=jp(ls.get("gar-out-"+sid()),[])}
+const cache=()=>ls.set("gar-cache-"+sid(),JSON.stringify([...RECS.values()]));
+const saveOut=()=>ls.set("gar-out-"+sid(),JSON.stringify(OUT));
+const okey=o=>o.op==="save"?o.rec.id:o.id;
+async function refresh(){
+  try{const arr=await BE().load();const m=new Map(arr.map(r=>[r.id,r]));OUT.forEach(o=>{if(o.op==="save")m.set(o.rec.id,o.rec);else m.delete(o.id)});RECS=m;cache();online=true;loadedOnce=true}
+  catch(e){online=false}
+  netTag();render();flush();
+}
+function put(rec,quiet){const now=Date.now();rec.updatedAt=now;if(!rec.createdAt)rec.createdAt=now;if(!rec.by)rec.by=SESS.me||"";RECS.set(rec.id,rec);queue({op:"save",rec},quiet)}
+function remove(id){RECS.delete(id);queue({op:"del",id})}
+function queue(o,quiet){OUT=OUT.filter(x=>okey(x)!==okey(o));OUT.push(o);saveOut();cache();if(!quiet)render();flush()}
+async function flush(){if(flushing||!OUT.length)return;flushing=true;netTag();
+  try{while(OUT.length){const o=OUT[0];const ok=o.op==="save"?await BE().save(o.rec):await BE().del(o.id);if(!ok)throw 0;OUT.shift();saveOut()}online=true}
+  catch(e){online=false;setTimeout(flush,15000)}finally{flushing=false;netTag()}}
+function netTag(){const n=$("net");if(!SESS||SESS.mode==="demo"){n.hidden=!0;return}
+  if(OUT.length){n.hidden=!1;n.className="net off";n.textContent=(flushing?"⏳ ":"📱 ")+OUT.length}else if(!online){n.hidden=!1;n.className="net off";n.textContent="오프라인"}else n.hidden=!0}
+window.addEventListener("online",flush);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SESS&&SESS.me)refresh()});
+setInterval(()=>{if(!document.hidden&&SESS&&SESS.me&&SESS.mode!=="demo")refresh()},45000);
+
+/* ---------- selectors ---------- */
+const all=t=>[...RECS.values()].filter(r=>r.type===t);
+const ID_NAMES={sm5:"SM5",ray:"레이"};
+function cars(){
+  const real=all("car").sort((a,b)=>a.createdAt-b.createdAt).map(r=>({key:r.car,rec:r,...r.data}));
+  const keys=new Set(real.map(c=>c.key));
+  // 기록은 있는데 차량 정보가 없는 차 (예: 우리 달력에서 넘어온 기록)
+  [...all("log"),...all("cfg")].forEach(r=>{if(r.car&&!keys.has(r.car)){keys.add(r.car);real.push({key:r.car,virtual:true,name:ID_NAMES[r.car]||r.car.toUpperCase(),body:r.car==="ray"?"compact":"sedan",color:r.car==="ray"?"#7fd8be":"#f4f5f7"})}});
+  return real}
+const carOf=k=>cars().find(c=>c.key===k);
+function drivers(){
+  const real=all("driver").sort((a,b)=>a.createdAt-b.createdAt).map(r=>({key:r.car,rec:r,...r.data}));
+  const keys=new Set(real.map(d=>d.key));
+  if(SESS&&SESS.mode!=="cloud")all("log").forEach(r=>{if(r.by&&!keys.has(r.by)){keys.add(r.by);real.push({key:r.by,virtual:true,name:r.by,avatar:"😎"})}});
+  return real}
+const drvOf=k=>drivers().find(d=>d.key===k);
+const lg=r=>Object.assign({id:r.id,car:r.car,date:r.date,by:r.by,created:r.createdAt},r.data);
+function logs(car){return all("log").filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&(car==="all"||r.car===car)).map(lg).sort((a,b)=>a.date===b.date?((a.odo||0)-(b.odo||0)||a.created-b.created):(a.date<b.date?-1:1))}
+function odoNow(car){const L=logs(car).filter(x=>x.odo);return L.length?L.reduce((m,x)=>x.odo>m.odo?x:m):null}
+function intv(car,cat){const r=RECS.get("carcfg-"+car);const v=r&&r.data?r.data[cat]:null;return Array.isArray(v)?[+v[0]||0,+v[1]||0]:DEF[cat]}
+function status(car,cat){
+  const t=today(),L=logs(car),last=L.filter(x=>x.kind==="service"&&x.cat===cat).pop(),[ik,im]=intv(car,cat);
+  if(!ik&&!im)return{cat,lv:"off"};
+  if(!last)return{cat,lv:"none",ik,im};
+  const now=odoNow(car),used=(now&&last.odo)?Math.max(0,now.odo-last.odo):null;
+  const due=im?addMo(last.date,im):null,leftD=due?dayDiff(t,due):null,leftK=(ik&&used!=null)?ik-used:null;
+  if(leftK==null&&!im)return{cat,lv:"na",last,ik,im};
+  const r=Math.max(leftK!=null?used/ik:0,im?dayDiff(last.date,t)/(dayDiff(last.date,due)||1):0);
+  return{cat,lv:r>=1?"due":r>=.85?"soon":"ok",r,last,leftK,leftD,ik,im}}
+function dateMissions(car){const c=carOf(car)||{},o=[];
+  [["insExp","🛡️","보험 갱신"],["inspDue","📋","정기검사"]].forEach(([k,e,n])=>{if(!c[k])return;const d=dayDiff(today(),c[k]);o.push({e,n,date:c[k],d,lv:d<0?"due":d<=30?"soon":"ok"})});return o}
+function missions(car){const ps=TRACK.map(c=>status(car,c)).filter(x=>x.lv!=="off");
+  const dm=dateMissions(car);
+  // 날짜가 입력된 항목은 날짜 미션이 우선
+  return{parts:ps.filter(p=>!(p.cat==="보험·세금"&&dm.some(x=>x.n==="보험 갱신"))&&!(p.cat==="정기검사"&&dm.some(x=>x.n==="정기검사"))),dates:dm}}
+function heat(car){const m=missions(car);const L=[...m.parts,...m.dates];return{due:L.filter(x=>x.lv==="due").length,soon:L.filter(x=>x.lv==="soon").length}}
+const wantedStars=h=>Math.min(5,h.due*2+h.soon);
+function condition(car){const ps=TRACK.map(c=>status(car,c)).filter(x=>x.r!=null);if(!ps.length)return null;return Math.round(ps.reduce((a,x)=>a+Math.max(0,1-Math.min(x.r,1.2)),0)/ps.length*100)}
+function kmIn(L,from,to){let km=0;[...new Set(L.map(x=>x.car))].forEach(c=>{const a=L.filter(x=>x.car===c&&x.odo),b=a.filter(x=>x.date<from).pop(),i=a.filter(x=>x.date>=from&&x.date<=to);if(!i.length)return;const hi=Math.max(...i.map(x=>x.odo)),lo=b?b.odo:Math.min(...i.map(x=>x.odo));km+=Math.max(0,hi-lo)});return km}
+const isEV=car=>(carOf(car)||{}).fuel==="전기";
+
+/* ---------- XP / level ---------- */
+function xpOf(dk){let xp=0;all("log").filter(r=>r.by===dk).forEach(r=>{const d=r.data||{};xp+=d.kind==="service"?25:10;if(d.kind==="service"&&TRACK.includes(d.cat))xp+=15;if(d.odo)xp+=5});return xp}
+const lvOf=xp=>Math.floor(Math.sqrt(xp/15))+1;
+const lvXp=l=>15*(l-1)*(l-1);
+const RANKS=[[10,"LEGEND","레전드"],[7,"PRO","프로"],[5,"RACER","레이서"],[3,"STREET","스트리트"],[1,"ROOKIE","루키"]];
+const rankOf=l=>RANKS.find(r=>l>=r[0]);
+function achievements(dk){
+  const L=all("log").filter(r=>r.by===dk).map(lg),F=L.filter(x=>x.kind==="fuel"),S=L.filter(x=>x.kind==="service");
+  const months=new Set(L.map(x=>x.date.slice(0,7))).size;
+  let km=0;[...new Set(L.map(x=>x.car))].forEach(c=>{const o=L.filter(x=>x.car===c&&x.odo).map(x=>x.odo);if(o.length>1)km+=Math.max(...o)-Math.min(...o)});
+  const own=cars().filter(c=>c.owner===dk);
+  const clean=own.length&&own.every(c=>heat(c.key).due===0&&TRACK.filter(t=>status(c.key,t).last).length>=3);
+  const lv=lvOf(xpOf(dk));
+  return[["🏁","첫 출발","첫 기록",L.length>=1],["⛽","단골 주유소","주유 10회",F.length>=10],["🔧","첫 정비","정비 기록 1회",S.length>=1],
+    ["🛢️","오일 체인지","엔진오일 교체",S.some(x=>x.cat==="엔진오일")],["🧽","세차왕","세차 5회",S.filter(x=>x.cat==="세차").length>=5],["📏","1,000km","주행 기록 1천km",km>=1000],
+    ["📅","꾸준함","3개월 이상 기록",months>=3],["🛡️","완벽 관리","내 차 긴급 미션 0",!!clean],["⭐","레이서","레벨 5 달성",lv>=5]]}
+
+/* ---------- car svg ---------- */
+const SHP={
+  sedan:{b:"M14,96 L14,82 Q16,72 34,70 L92,64 L126,42 Q138,34 158,34 L212,34 Q230,35 244,48 L262,64 L294,70 Q306,74 306,86 L306,96 Z",w:"M132,63 L148,43 L184,43 L184,63 Z M192,63 L192,43 L212,43 Q226,44 236,54 L244,63 Z",wh:[80,250],hl:[296,76],tl:[16,78],ln:"M40,80 L300,80"},
+  suv:{b:"M14,98 L14,74 Q16,64 32,62 L78,58 L102,30 Q108,22 124,22 L250,22 Q264,23 270,36 L284,58 Q302,62 304,78 L304,98 Z",w:"M108,58 L126,30 L180,30 L180,58 Z M188,58 L188,30 L250,30 Q258,31 262,40 L272,58 Z",wh:[82,248],hl:[294,70],tl:[16,72],ln:"M30,76 L300,76"},
+  compact:{b:"M30,98 L30,70 Q32,60 46,58 L66,56 L90,22 Q95,15 108,15 L258,15 Q272,15 275,30 L280,60 Q292,64 292,80 L292,98 Z",w:"M74,56 L96,24 L160,24 L160,56 Z M168,56 L168,24 L262,24 Q268,25 269,34 L272,56 Z",wh:[86,244],hl:[284,70],tl:[32,70],ln:"M36,74 L288,74"},
+  van:{b:"M18,98 L18,66 Q20,56 34,54 L56,52 L84,18 Q90,12 104,12 L290,12 Q302,12 303,26 L304,98 Z",w:"M64,52 L90,21 L150,21 L150,52 Z M158,52 L158,21 L222,21 L222,52 Z M230,52 L230,21 L294,21 L294,52 Z",wh:[80,252],hl:[22,68],tl:[298,40],ln:"M22,72 L302,72"},
+  truck:{b:"M14,98 L14,72 Q16,62 30,60 L60,56 L82,24 Q88,18 100,18 L150,18 Q160,18 162,28 L164,60 L306,60 L306,98 Z",w:"M88,54 L104,28 L150,28 L152,54 Z",wh:[78,258],hl:[18,70],tl:[302,70],ln:"M166,70 L306,70"}};
+function carSVG(body,color,id){const s=SHP[body]||SHP.sedan,c=color||"#f4f5f7",g="g"+(id||"x"),flip=body==="van"||body==="truck";
+  const wheel=x=>'<circle cx="'+x+'" cy="98" r="25" fill="#07040c"/><circle cx="'+x+'" cy="98" r="20" fill="#16121c" stroke="#2c2636" stroke-width="3"/><circle cx="'+x+'" cy="98" r="12" fill="url(#rim'+g+')"/>'+
+    [0,72,144,216,288].map(a=>'<line x1="'+x+'" y1="98" x2="'+(x+11*Math.cos(a*Math.PI/180))+'" y2="'+(98+11*Math.sin(a*Math.PI/180))+'" stroke="#1a1620" stroke-width="2.5"/>').join("")+'<circle cx="'+x+'" cy="98" r="3" fill="#ddd"/>';
+  return'<svg viewBox="0 0 320 128" xmlns="http://www.w3.org/2000/svg"><defs>'+
+   '<linearGradient id="bd'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(c,.35)+'"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="'+shade(c,-.45)+'"/></linearGradient>'+
+   '<linearGradient id="gl'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe9ff" stop-opacity=".55"/><stop offset=".5" stop-color="#1b1030"/><stop offset="1" stop-color="#ff4fa0" stop-opacity=".45"/></linearGradient>'+
+   '<radialGradient id="rim'+g+'"><stop offset="0" stop-color="#f4f4f6"/><stop offset="1" stop-color="#6a6676"/></radialGradient>'+
+   '<filter id="bl'+g+'" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs>'+
+   '<ellipse cx="165" cy="118" rx="140" ry="7" fill="#ff2e88" opacity=".85" filter="url(#bl'+g+')"/>'+
+   '<ellipse cx="165" cy="120" rx="130" ry="4" fill="#000" opacity=".55"/>'+
+   '<g'+(flip?' transform="translate(320,0) scale(-1,1)"':'')+'>'+
+   '<path d="'+s.b+'" fill="url(#bd'+g+')" stroke="'+shade(c,-.6)+'" stroke-width="1.5"/>'+
+   '<path d="'+s.ln+'" stroke="'+shade(c,.6)+'" stroke-width="1.5" opacity=".55"/>'+
+   '<path d="'+s.w+'" fill="url(#gl'+g+')" stroke="#0c0812" stroke-width="1.5"/>'+
+   '<rect x="'+(s.hl[0]-6)+'" y="'+s.hl[1]+'" width="12" height="5" rx="2" fill="#fffbe0"/><rect x="'+(s.hl[0]-6)+'" y="'+s.hl[1]+'" width="12" height="5" rx="2" fill="#fff6a8" filter="url(#bl'+g+')"/>'+
+   '<rect x="'+(s.tl[0]-5)+'" y="'+s.tl[1]+'" width="10" height="6" rx="2" fill="#ff2340"/>'+
+   '</g>'+(flip?'<g transform="translate(320,0) scale(-1,1)">'+wheel(s.wh[0])+wheel(s.wh[1])+'</g>':wheel(s.wh[0])+wheel(s.wh[1]))+'</svg>'}
+
+/* ---------- view state ---------- */
+const V={tab:ls.get("gar-tab","garage"),car:null,p:"month",cur:null,sel:-1,drv:null};
+function curCar(){const cs=cars();if(!cs.length)return null;if(V.car&&cs.some(c=>c.key===V.car))return V.car;const me=drvOf(SESS.me);const mine=(me&&me.car&&cs.find(c=>c.key===me.car))||cs.find(c=>c.owner===SESS.me)||cs[0];return mine.key}
+function carChips(sel,withAll){return'<div class="chips">'+cars().map(c=>'<button class="sk'+(c.key===sel?' on':'')+'" data-car="'+esc(c.key)+'"><span>'+esc(c.name)+'</span></button>').join("")+
+  (withAll?'<button class="sk'+(sel==="all"?' on':'')+'" data-car="all"><span>전체</span></button>':'<button class="sk add" data-addcar><span>＋ 차량</span></button>')+'</div>'}
+const bar=(r,cls)=>{const n=12,f=Math.round(Math.max(0,Math.min(1,r))*n);let s='<div class="bar '+(cls||"")+'">';for(let i=0;i<n;i++)s+='<i class="'+(i<f?"f":"")+'"></i>';return s+"</div>"};
+const ddTag=d=>d==null?"":'<span class="dd '+(d<0?"r":d<=30?"o":"g")+'">'+(d<0?"D+"+(-d):d===0?"D-DAY":"D-"+d)+'</span>';
+function starsHTML(n){let s='<span class="stars">';for(let i=0;i<5;i++)s+='<span class="'+(i<n?"on":"off")+'">★</span>';return s+"</span>"}
+
+/* ---------- render ---------- */
+function render(){
+  if(!SESS||!SESS.me)return;
+  $("gName").textContent=SESS.garageName||(SESS.mode==="demo"?"체험 모드":"");
+  [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.tab===V.tab));
+  const dueAll=cars().reduce((a,c)=>a+heat(c.key).due,0);
+  const mt=document.querySelector('[data-tab="missions"] .i');mt.innerHTML="🎯"+(dueAll?'<span class="badge">'+dueAll+'</span>':"");
+  const v=$("view");
+  if(!cars().length&&V.tab!=="driver"){v.innerHTML='<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:54px">🏁</div><div class="h" style="justify-content:center;font-size:22px">차고가 비어 있어요</div><div class="note">첫 차를 등록하고 게임을 시작하세요</div><div class="btns"><button class="go" data-addcar>＋ 첫 차 등록</button></div></div>';return}
+  ({garage:rGarage,missions:rMissions,stats:rStats,driver:rDriver}[V.tab]||rGarage)(v);
+}
+function rGarage(v){
+  const k=curCar(),c=carOf(k),t=today(),ym=t.slice(0,7),L=logs(k),o=odoNow(k);
+  const mL=L.filter(x=>x.date.slice(0,7)===ym),mW=mL.reduce((a,x)=>a+x.amount,0);
+  const from=dsOf(new Date(Date.now()-90*864e5)),km90=kmIn(L,from,t),lit90=L.filter(x=>x.kind==="fuel"&&x.date>=from).reduce((a,x)=>a+x.liters,0),eff=km90&&lit90?km90/lit90:0;
+  const cond=condition(k),h=heat(k),st=wantedStars(h),kmM=kmIn(L,ym+"-01",t),owner=drvOf(c.owner);
+  const mi=missions(k),urgent=[...mi.parts.map(p=>({n:p.cat,lv:p.lv})),...mi.dates].filter(x=>x.lv==="due"||x.lv==="soon");
+  const unit=isEV(k)?"km/kWh":"km/L";
+  v.innerHTML=carChips(k)+
+  '<section class="hero"><div class="sun"></div><div class="palm" style="left:8px">🌴</div><div class="palm" style="right:6px;transform:scaleX(-1)">🌴</div><div class="floor"></div>'+
+    '<div class="ttl"><small>'+esc([c.model,c.year].filter(Boolean).join(" · ")||"MY RIDE")+'</small><b>'+esc(c.name)+'</b></div>'+
+    '<div class="odo"><div class="dg">'+(o?String(o.odo).padStart(6,"0"):"------")+'</div><small>ODOMETER KM</small></div>'+
+    '<div class="car">'+carSVG(c.body,c.color,"h")+'</div>'+(c.plate?'<div class="plate">'+esc(c.plate)+'</div>':"")+'</section>'+
+  '<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m">'+(st?"정비 수배 레벨 "+st:"수배 없음 · 깨끗한 차")+'<small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠️ ":"🔔 ")+esc(x.n)).join("  "):"진행 중인 긴급 미션이 없어요")+'</small></span><span>›</span></button>'+
+  '<section class="card"><div class="h"><span class="en">PERFORMANCE</span><span class="sp"></span></div>'+
+    '<div class="sb"><span class="l">CONDITION</span>'+bar(cond==null?0:cond/100)+'<span class="v">'+(cond==null?"-":cond+"%")+'</span></div>'+
+    '<div class="sb"><span class="l">EFFICIENCY</span>'+bar(eff/(isEV(k)?8:20),"w")+'<span class="v">'+(eff?eff.toFixed(1)+" "+unit:"-")+'</span></div>'+
+    '<div class="sb"><span class="l">MILEAGE</span>'+bar(kmM/2000,"p")+'<span class="v">'+(kmM?num(kmM)+"km":"-")+'</span></div>'+
+    '<div class="sb"><span class="l">SPENT</span>'+bar(mW/500000,"w")+'<span class="v">'+(mW?mshort(mW)+"원":"-")+'</span></div>'+
+  '</section>'+
+  '<section class="card"><div class="h">차량 정보 <span class="en">SPECS</span><span class="sp"></span><button class="mini" data-editcar="'+esc(k)+'">🔧 튜닝</button></div><div class="spec">'+
+    [["차종",(BODIES.find(b=>b[0]===c.body)||["","-"])[1]],["연료",c.fuel||"-"],["연식",c.year||"-"],["번호판",c.plate||"-"],
+     ["보험 만기",c.insExp?sdate(c.insExp)+ddTag(dayDiff(t,c.insExp)):"-"],["정기검사",c.inspDue?sdate(c.inspDue)+ddTag(dayDiff(t,c.inspDue)):"-"],
+     ["타이어",c.tire||"-"],["엔진오일",c.oil||"-"],["주 운전자",owner?(owner.avatar||"")+" "+owner.name:"-"],["기록",L.length+"건"]]
+     .map(([a,b])=>'<div><small>'+a+'</small><b>'+(String(b).indexOf("<span")>=0?b:esc(b))+'</b></div>').join("")+'</div>'+
+    (c.memo?'<div class="note" style="margin-top:8px">📝 '+esc(c.memo)+'</div>':"")+'</section>';
+}
+function misCard(p,car){const per=[p.ik?num(p.ik)+"km":"",p.im?(p.im%12===0?p.im/12+"년":p.im+"개월"):""].filter(Boolean).join(" / ");
+  if(p.lv==="none")return'<button class="mis none" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span><span class="m"><b>'+p.cat+'</b><small>권장 '+per+' · 기록 없음</small></span><span class="st">START<small>첫 기록 남기기</small></span></button>';
+  const last=sdate(p.last.date)+(p.last.odo?" · "+num(p.last.odo)+"km":"");
+  if(p.lv==="na")return'<button class="mis" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span><span class="m"><b>'+p.cat+'</b><small>마지막 '+last+'</small></span><span class="st">?<small>주행거리 기록 필요</small></span></button>';
+  const a=[];if(p.leftK!=null)a.push(num(Math.abs(p.leftK))+"km "+(p.leftK>=0?"남음":"초과"));if(p.leftD!=null)a.push((Math.abs(p.leftD)>=60?Math.round(Math.abs(p.leftD)/30.4)+"개월":Math.abs(p.leftD)+"일")+" "+(p.leftD>=0?"남음":"지남"));
+  return'<button class="mis '+p.lv+'" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span><span class="m"><b>'+p.cat+'</b><small>마지막 '+last+'</small></span><span class="st">'+(p.lv==="due"?"긴급!":p.lv==="soon"?"곧":"CLEAR")+'<small>'+a.join(" · ")+'</small></span><span class="pb"><i style="width:'+Math.min(100,Math.round(p.r*100))+'%"></i></span></button>'}
+function rMissions(v){
+  const k=curCar(),mi=missions(k),h=heat(k),st=wantedStars(h),ord={due:0,soon:1,none:2,na:3,ok:4};
+  const parts=mi.parts.slice().sort((a,b)=>ord[a.lv]-ord[b.lv]);
+  const me=drvOf(SESS.me),dRen=me&&me.renew?dayDiff(today(),me.renew):null;
+  v.innerHTML=carChips(k)+
+  '<div class="wanted'+(st?"":" ok")+'" style="margin-top:0">'+starsHTML(st)+'<span class="m">'+(st?"정비 수배 레벨 "+st:"ALL CLEAR")+'<small>긴급 '+h.due+' · 곧 '+h.soon+'</small></span><button class="mini" data-cyc="'+esc(k)+'" style="font-size:12px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:99px;background:rgba(25,230,212,.1)">⚙ 주기</button></div>'+
+  (mi.dates.length||dRen!=null?'<div class="sec">D-DAY MISSIONS</div>'+mi.dates.map(x=>'<button class="mis '+x.lv+'" data-editcar="'+esc(k)+'"><span class="e">'+x.e+'</span><span class="m"><b>'+x.n+'</b><small>'+sdate(x.date)+'</small></span><span class="st">'+(x.d<0?"D+"+(-x.d):x.d===0?"D-DAY":"D-"+x.d)+'<small>'+(x.lv==="due"?"기한 지남":x.lv==="soon"?"한 달 안":"여유")+'</small></span></button>').join("")+
+    (dRen!=null?'<button class="mis '+(dRen<0?"due":dRen<=60?"soon":"ok")+'" data-tab="driver"><span class="e">🪪</span><span class="m"><b>면허 갱신 · 적성검사</b><small>'+esc(me.name)+' · '+sdate(me.renew)+'</small></span><span class="st">'+(dRen<0?"D+"+(-dRen):"D-"+dRen)+'<small>드라이버</small></span></button>':""):"")+
+  '<div class="sec">PARTS MISSIONS</div>'+parts.map(p=>misCard(p,k)).join("")+
+  '<div class="note" style="margin-top:12px">권장 주기는 일반 기준이에요. 차량 설명서·정비소 안내에 맞게 ⚙ 주기에서 바꿀 수 있어요.</div>';
+}
+function range(){const cur=V.cur||parse(today()),y=cur.getFullYear(),m=cur.getMonth();
+  if(V.p==="week"){const s=new Date(cur);s.setDate(s.getDate()-s.getDay());const b=[];for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=dsOf(d);b.push({lab:DOW[i],full:(d.getMonth()+1)+"월 "+d.getDate()+"일",from:k,to:k})}const e=new Date(s);e.setDate(s.getDate()+6);return{from:dsOf(s),to:dsOf(e),title:(s.getMonth()+1)+"/"+s.getDate()+" – "+(e.getMonth()+1)+"/"+e.getDate(),b}}
+  if(V.p==="month"){const n=new Date(y,m+1,0).getDate(),b=[];for(let i=1;i<=n;i++){const k=dsOf(new Date(y,m,i));b.push({lab:(i===1||i%5===0)?String(i):"",full:(m+1)+"월 "+i+"일",from:k,to:k})}return{from:dsOf(new Date(y,m,1)),to:dsOf(new Date(y,m,n)),title:y+"년 "+(m+1)+"월",b}}
+  const b=[];for(let i=0;i<12;i++)b.push({lab:String(i+1),full:y+"년 "+(i+1)+"월",from:dsOf(new Date(y,i,1)),to:dsOf(new Date(y,i+1,0))});return{from:y+"-01-01",to:y+"-12-31",title:y+"년",b}}
+function rStats(v){
+  const k=V.car==="all"?"all":curCar(),t=today(),R=range(),A=logs(k),I=A.filter(x=>x.date>=R.from&&x.date<=R.to);
+  const fW=I.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.amount,0),sW=I.filter(x=>x.kind==="service").reduce((a,x)=>a+x.amount,0),km=kmIn(A,R.from,R.to),lit=I.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.liters,0);
+  const eff=km&&lit?km/lit:0,per=km?(fW+sW)/km:0;
+  const B=R.b.map(b=>{const it=I.filter(x=>x.date>=b.from&&x.date<=b.to);return Object.assign({},b,{f:it.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.amount,0),s:it.filter(x=>x.kind==="service").reduce((a,x)=>a+x.amount,0)})});
+  const W=340,H=160,T=10,BOT=18,Lx=36,Rr=6,n=B.length,cw=(W-Lx-Rr)/n,mx=Math.max(1,...B.map(b=>b.f+b.s)),sc=(H-T-BOT)/mx,bw=Math.max(2,Math.min(18,cw*.62)),base=H-BOT;
+  let g='<svg viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="gf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="gs" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2e88"/><stop offset="1" stop-color="#ff7ab8"/></linearGradient></defs>';
+  [mx,mx/2,0].forEach(val=>{const y=base-val*sc;g+='<line x1="'+Lx+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="'+(val===0?"rgba(255,255,255,.25)":"rgba(255,255,255,.07)")+'"/><text x="'+(Lx-4)+'" y="'+(y+3)+'" font-size="8" fill="#a99bc4" text-anchor="end">'+mshort(val)+'</text>'});
+  B.forEach((b,i)=>{const x=Lx+i*cw+cw/2;if(i===V.sel)g+='<rect x="'+(Lx+i*cw)+'" y="'+T+'" width="'+cw+'" height="'+(H-T-BOT)+'" fill="rgba(255,255,255,.07)" rx="3"/>';
+    if(b.f)g+='<rect x="'+(x-bw/2)+'" y="'+(base-b.f*sc)+'" width="'+bw+'" height="'+Math.max(1,b.f*sc)+'" rx="2" fill="url(#gf)"/>';
+    if(b.s)g+='<rect x="'+(x-bw/2)+'" y="'+(base-(b.f+b.s)*sc)+'" width="'+bw+'" height="'+Math.max(1,b.s*sc)+'" rx="2" fill="url(#gs)"/>';
+    if(b.lab)g+='<text x="'+x+'" y="'+(H-5)+'" font-size="8.5" fill="#a99bc4" text-anchor="middle">'+b.lab+'</text>';
+    g+='<rect data-ck="'+i+'" x="'+(Lx+i*cw)+'" y="0" width="'+cw+'" height="'+H+'" fill="transparent"/>'});
+  g+="</svg>";
+  const sb=B[V.sel],tip=sb?"<b>"+sb.full+"</b> · ⛽ "+won(sb.f)+" · 🔧 "+won(sb.s):"";
+  const rows=I.slice().reverse();
+  v.innerHTML=carChips(k,true)+
+  '<section class="card" style="margin-top:0"><div class="seg">'+[["week","주"],["month","월"],["year","년"]].map(([a,l])=>'<button data-per="'+a+'" class="'+(V.p===a?"on":"")+'">'+l+'</button>').join("")+'</div>'+
+   '<div class="nav"><button data-nav="-1">‹</button><b>'+R.title+'</b><button data-nav="1"'+(R.from<=t&&R.to>=t?" disabled":"")+'>›</button></div>'+
+   '<div class="sum"><div class="f"><span>⛽ 주유</span><b>'+mshort(fW)+'</b></div><div class="s"><span>🔧 정비</span><b>'+mshort(sW)+'</b></div><div class="k"><span>📏 주행</span><b>'+(km?num(km):"-")+'</b></div></div>'+
+   '<div class="eff">연비 <b>'+(eff?eff.toFixed(1)+(k!=="all"&&isEV(k)?" km/kWh":" km/L"):"-")+'</b> · 1km당 <b>'+(per?won(per):"-")+'</b>'+(lit?' · <b>'+lit.toFixed(1)+(k!=="all"&&isEV(k)?"kWh":"L")+'</b>':"")+'</div>'+
+   '<div class="chart">'+g+'</div><div class="tip">'+tip+'</div></section>'+
+  '<section class="card"><div class="h">기록 <span class="en">LOG</span><span class="sp"></span><span class="note">'+I.length+'건</span></div>'+
+   (rows.length?rows.map(x=>{const d=drvOf(x.by);return'<button class="row" data-edit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?(isEV(x.car)?"⚡":"⛽"):(EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?(isEV(x.car)?"충전":"주유")+(x.liters?" · "+x.liters+(isEV(x.car)?"kWh":"L"):""):esc(x.cat||"정비"))+(x.memo?" · "+esc(x.memo):"")+'</span>'+
+     '<span class="s">'+x.date.slice(5).replace("-","/")+(k==="all"?" · "+esc((carOf(x.car)||{}).name||x.car):"")+(x.odo?" · "+num(x.odo)+"km":"")+(d?" · "+(d.avatar||"")+esc(d.name):"")+'</span></span><span class="a">'+won(x.amount)+'</span></button>'}).join(""):'<div class="empty">이 기간에는 기록이 없어요</div>')+'</section>';
+}
+function rDriver(v){
+  const ds=drivers();const k=V.drv&&ds.some(d=>d.key===V.drv)?V.drv:SESS.me;const d=drvOf(k)||{key:k,name:"드라이버",avatar:"😎"};
+  const xp=xpOf(k),lv=lvOf(xp),rk=rankOf(lv),lo=lvXp(lv),hi=lvXp(lv+1),t=today();
+  const L=all("log").filter(r=>r.by===k).map(lg),spent=L.reduce((a,x)=>a+x.amount,0),lit=L.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.liters,0);
+  const yrs=d.licDate?Math.max(0,Math.floor(dayDiff(d.licDate,t)/365.25)):null,mc=carOf(d.car);
+  v.innerHTML='<div class="chips">'+ds.map(x=>'<button class="sk'+(x.key===k?" on":"")+'" data-drv="'+esc(x.key)+'"><span>'+(x.avatar||"")+" "+esc(x.name)+(x.key===SESS.me?" (나)":"")+'</span></button>').join("")+(SESS.mode!=="cloud"?'<button class="sk add" data-newdrv><span>＋ 드라이버</span></button>':"")+'</div>'+
+  '<section class="dcard"><div class="dtop"><div class="av">'+(d.avatar||"😎")+'</div><div class="dn"><b>'+esc(d.name)+'</b>'+(d.nick?'<i>"'+esc(d.nick)+'"</i>':"")+'<div class="rank"><span>'+rk[1]+' · '+rk[2]+'</span></div></div></div>'+
+   '<div class="xp"><div class="lv"><span>LEVEL <b>'+lv+'</b></span><span>'+(xp-lo)+' / '+(hi-lo)+' XP</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div>'+
+   (d.motto?'<div class="motto">“'+esc(d.motto)+'”</div>':"")+'</section>'+
+  '<section class="card"><div class="h">라이선스 <span class="en">LICENSE</span><span class="sp"></span>'+(k===SESS.me||SESS.mode!=="cloud"?'<button class="mini" data-editdrv="'+esc(k)+'">✏️ 수정</button>':"")+'</div><div class="spec">'+
+   [["면허",d.lic||"-"],["운전 경력",yrs!=null?yrs+"년":"-"],["갱신·적성검사",d.renew?sdate(d.renew)+ddTag(dayDiff(t,d.renew)):"-"],["주 차량",mc?mc.name:"-"]].map(([a,b])=>'<div><small>'+a+'</small><b>'+(String(b).indexOf("<span")>=0?b:esc(b))+'</b></div>').join("")+'</div></section>'+
+  '<section class="card"><div class="h">기록 <span class="en">CAREER</span></div><div class="sum"><div class="k"><span>기록</span><b>'+L.length+'</b></div><div class="f"><span>'+(lit?"주유 L":"주유")+'</span><b>'+(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length)+'</b></div><div class="s"><span>지출</span><b>'+mshort(spent)+'</b></div></div></section>'+
+  '<section class="card"><div class="h">업적 <span class="en">ACHIEVEMENTS</span></div><div class="ach">'+achievements(k).map(([e,n,s,on])=>'<div class="'+(on?"on":"lk")+'"><div class="e">'+e+'</div><b>'+n+'</b><small>'+s+'</small></div>').join("")+'</div></section>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const q=s=>e.target.closest(s);
+  const cl=q("[data-close]");if(cl){cl.closest(".back").classList.remove("show");return}
+  if(e.target.classList.contains("back")){e.target.classList.remove("show");return}
+  if(!SESS||!SESS.me)return;
+  let x;
+  if(x=q("[data-tab]")){V.tab=x.dataset.tab;ls.set("gar-tab",V.tab);V.sel=-1;render();scrollTo({top:0});return}
+  if(x=q("[data-car]")){V.car=x.dataset.car;V.sel=-1;render();return}
+  if(q("[data-addcar]")){openCar(null);return}
+  if(x=q("[data-editcar]")){openCar(x.dataset.editcar);return}
+  if(x=q("[data-mis]")){openPit(null,"service",x.dataset.mis,x.dataset.mcar);return}
+  if(x=q("[data-cyc]")){openCyc(x.dataset.cyc);return}
+  if(x=q("[data-per]")){V.p=x.dataset.per;V.cur=null;V.sel=-1;render();return}
+  if(x=q("[data-nav]")){const c=V.cur||parse(today()),k=+x.dataset.nav;if(V.p==="week"){const d=new Date(c);d.setDate(d.getDate()+7*k);V.cur=d}else if(V.p==="month")V.cur=new Date(c.getFullYear(),c.getMonth()+k,1);else V.cur=new Date(c.getFullYear()+k,0,1);V.sel=-1;render();return}
+  if(x=q("[data-ck]")){const i=+x.dataset.ck;V.sel=V.sel===i?-1:i;render();return}
+  if(x=q("[data-edit]")){openPit(x.dataset.edit);return}
+  if(x=q("[data-drv]")){V.drv=x.dataset.drv;render();return}
+  if(x=q("[data-editdrv]")){openDrv(x.dataset.editdrv);return}
+  if(q("[data-newdrv]")){openDrv("d"+uid());return}
+});
+$("pitBtn").addEventListener("click",()=>{if(!cars().length)openCar(null);else openPit(null,"fuel")});
+$("menuBtn").addEventListener("click",openMenu);
+
+/* ---------- pit stop ---------- */
+let P={id:null,kind:"fuel",car:null,cat:"엔진오일",arm:false};
+function pitKind(k){P.kind=k;[...$("pitKind").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("pitSvc").classList.toggle("hide",k!=="service");$("pLitW").style.visibility=k==="fuel"?"":"hidden";
+  const ev=isEV(P.car);$("pitKind").children[0].textContent=ev?"충전":"주유";$("pitT").textContent=k==="fuel"?(ev?"⚡ 충전":"⛽ 주유"):"🔧 정비";$("pLitL").textContent=ev?"kWh (선택)":"리터 (선택)"}
+function pitCar(c){P.car=c;$("pitCar").innerHTML=cars().map(x=>'<button type="button" data-pc="'+esc(x.key)+'" class="'+(x.key===c?"on":"")+'">'+esc(x.name)+'</button>').join("");const o=odoNow(c);$("pOdo").placeholder=o?"마지막 "+num(o.odo):"예: 85,000";pitKind(P.kind)}
+function pitCats(){$("pitCats").innerHTML=SVC.map(([e,n])=>'<button type="button" data-pk="'+n+'" class="'+(n===P.cat?"on":"")+'">'+e+" "+n+'</button>').join("")}
+function openPit(id,kind,cat,car){const r=id?RECS.get(id):null,x=r?lg(r):null;P.id=r?r.id:null;P.cat=x&&x.cat?x.cat:(cat||"엔진오일");P.kind=x?x.kind:(kind||"fuel");
+  pitCar(x?x.car:(car||(V.car&&V.car!=="all"?V.car:curCar())));pitCats();
+  $("pAmt").value=x&&x.amount?num(x.amount):"";$("pLit").value=x&&x.liters?x.liters:"";$("pOdo").value=x&&x.odo?num(x.odo):"";$("pMemo").value=x?x.memo||"":"";$("pDate").value=x?x.date:today();
+  P.arm=false;$("pDel").className="del"+(r?"":" hide");$("pDel").textContent="삭제";$("pitM").classList.add("show")}
+$("pitKind").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pitKind(b.dataset.k)});
+$("pitCar").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(b)pitCar(b.dataset.pc)});
+$("pitCats").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b){P.cat=b.dataset.pk;pitCats()}});
+["pAmt","pOdo"].forEach(i=>$(i).addEventListener("input",()=>fmtIn($(i))));
+$("pitF").addEventListener("submit",e=>{e.preventDefault();const amount=numOf($("pAmt")),odo=numOf($("pOdo")),liters=Number(String($("pLit").value).replace(/[^\d.]/g,""))||0;
+  if(!amount&&!odo){$("pAmt").focus();return}
+  const prev=P.id?RECS.get(P.id):null,me=SESS.me,lv0=lvOf(xpOf(me)),st0=P.kind==="service"?status(P.car,P.cat).lv:null;
+  put({id:prev?prev.id:"car"+uid(),type:"log",car:P.car,date:$("pDate").value||today(),by:prev?prev.by:me,createdAt:prev?prev.createdAt:0,
+    data:{kind:P.kind,amount,liters:P.kind==="fuel"?liters:0,odo,cat:P.kind==="service"?P.cat:"",memo:$("pMemo").value.trim()}});
+  $("pitM").classList.remove("show");
+  if(prev){toast("수정했어요");return}
+  const gain=P.kind==="service"?25+(TRACK.includes(P.cat)?15:0):10,lv1=lvOf(xpOf(me));
+  if(P.kind==="service"&&TRACK.includes(P.cat))fx("MISSION<br>PASSED",EMO[P.cat]+" "+P.cat+" 완료","+"+(gain+(odo?5:0))+" XP",st0==="due"||st0==="soon");
+  else{toast((P.kind==="fuel"?(isEV(P.car)?"⚡ 충전":"⛽ 주유"):"🔧 정비")+" 기록 · +"+(gain+(odo?5:0))+" XP");buzz(20)}
+  if(lv1>lv0)setTimeout(()=>{const r=rankOf(lv1);fx("LEVEL "+lv1,r[1]+" · "+r[2],"LEVEL UP!",true,"lv")},P.kind==="service"?1900:300)});
+$("pDel").addEventListener("click",()=>{if(!P.id)return;if(!P.arm){P.arm=true;$("pDel").classList.add("arm");$("pDel").textContent="한 번 더";return}remove(P.id);$("pitM").classList.remove("show");toast("삭제했어요")});
+function fx(t,s,x,big,cls){const f=$("fx");f.innerHTML='<div class="t '+(cls||"")+'">'+t+'</div><div class="s">'+esc(s)+'</div><div class="x">'+esc(x)+'</div>';f.classList.add("show");buzz(big?[30,60,30,60,90]:[20,40,20]);clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove("show"),1700)}
+$("fx").addEventListener("click",()=>$("fx").classList.remove("show"));
+
+/* ---------- car modal ---------- */
+let C={key:null,body:"sedan",color:COLORS[0],fuel:"휘발유",owner:"",arm:false};
+function carPicks(){
+  $("cBody").innerHTML=BODIES.map(([k,n])=>'<button type="button" data-cb="'+k+'" class="'+(C.body===k?"on":"")+'">'+n+'</button>').join("");
+  $("cColor").innerHTML=COLORS.map(c=>'<button type="button" class="sw'+(C.color===c?" on":"")+'" data-cc="'+c+'" style="background:'+c+'"></button>').join("")+'<input type="color" id="cCustom" value="'+C.color+'" style="width:34px;height:34px;padding:0;border:0;background:none">';
+  $("cFuel").innerHTML=FUELS.map(f=>'<button type="button" data-cf="'+f+'" class="'+(C.fuel===f?"on":"")+'">'+f+'</button>').join("");
+  $("cOwner").innerHTML=drivers().map(d=>'<button type="button" data-co="'+esc(d.key)+'" class="'+(C.owner===d.key?"on":"")+'">'+(d.avatar||"")+" "+esc(d.name)+'</button>').join("")}
+function openCar(key){const c=key?carOf(key):null;C={key:c?c.key:null,body:c&&c.body||"sedan",color:c&&c.color||COLORS[0],fuel:c&&c.fuel||"휘발유",owner:c&&c.owner||SESS.me,arm:false};
+  $("carT").textContent=c?"🔧 튜닝 · "+c.name:"🏁 새 차 등록";
+  [["cName","name"],["cModel","model"],["cYear","year"],["cPlate","plate"],["cIns","insExp"],["cInsp","inspDue"],["cTire","tire"],["cOil","oil"],["cMemo","memo"]].forEach(([i,f])=>$(i).value=c&&c[f]||"");
+  $("cDel").className="del"+(c?"":" hide");$("cDel").textContent="삭제";carPicks();$("carM").classList.add("show")}
+$("carF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cb){C.body=b.dataset.cb;carPicks()}else if(b.dataset.cc){C.color=b.dataset.cc;carPicks()}else if(b.dataset.cf){C.fuel=b.dataset.cf;carPicks()}else if(b.dataset.co){C.owner=b.dataset.co;carPicks()}});
+$("carF").addEventListener("input",e=>{if(e.target.id==="cCustom"){C.color=e.target.value}});
+$("carF").addEventListener("submit",e=>{e.preventDefault();const name=$("cName").value.trim()||$("cModel").value.trim();if(!name){$("cName").focus();return}
+  const key=C.key||"c"+uid(),prev=RECS.get("carinfo-"+key);
+  put({id:"carinfo-"+key,type:"car",car:key,date:today(),createdAt:prev?prev.createdAt:0,by:prev?prev.by:SESS.me,
+    data:{name,model:$("cModel").value.trim(),year:$("cYear").value.trim(),plate:$("cPlate").value.trim(),body:C.body,color:C.color,fuel:C.fuel,owner:C.owner,insExp:$("cIns").value,inspDue:$("cInsp").value,tire:$("cTire").value.trim(),oil:$("cOil").value.trim(),memo:$("cMemo").value.trim()}});
+  V.car=key;$("carM").classList.remove("show");if(!C.key)fx("NEW RIDE",name+" 입고 완료","GARAGE +1",true);else toast("튜닝 완료 🔧")});
+$("cDel").addEventListener("click",()=>{if(!C.key)return;const L=all("log").filter(r=>r.car===C.key);
+  if(!C.arm){C.arm=true;$("cDel").classList.add("arm");$("cDel").textContent=L.length?"기록 "+L.length+"건도 삭제":"한 번 더";return}
+  L.forEach(r=>remove(r.id));if(RECS.has("carcfg-"+C.key))remove("carcfg-"+C.key);if(RECS.has("carinfo-"+C.key))remove("carinfo-"+C.key);
+  V.car=null;$("carM").classList.remove("show");toast("차량을 삭제했어요")});
+
+/* ---------- driver modal ---------- */
+let D={key:null,av:"😎",lic:"",car:""};
+function drvPicks(){$("dAv").innerHTML=AVS.map(a=>'<button type="button" data-da="'+a+'" class="'+(D.av===a?"on":"")+'" style="font-size:22px;padding:5px 8px">'+a+'</button>').join("");
+  $("dLic").innerHTML=LICS.map(l=>'<button type="button" data-dl="'+l+'" class="'+(D.lic===l?"on":"")+'">'+l+'</button>').join("");
+  $("dCar").innerHTML=cars().map(c=>'<button type="button" data-dc="'+esc(c.key)+'" class="'+(D.car===c.key?"on":"")+'">'+esc(c.name)+'</button>').join("")||'<span class="note">등록된 차가 없어요</span>'}
+function openDrv(key,onDone){const d=drvOf(key);D={key,av:d&&d.avatar||"😎",lic:d&&d.lic||"",car:d&&d.car||"",done:onDone};
+  $("dName").value=d&&!d.virtual?d.name||"":d&&d.virtual?d.name:"";$("dNick").value=d&&d.nick||"";$("dLicD").value=d&&d.licDate||"";$("dRen").value=d&&d.renew||"";$("dMotto").value=d&&d.motto||"";
+  drvPicks();$("drvM").classList.add("show")}
+$("drvF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.da){D.av=b.dataset.da;drvPicks()}else if(b.dataset.dl){D.lic=b.dataset.dl;drvPicks()}else if(b.dataset.dc){D.car=D.car===b.dataset.dc?"":b.dataset.dc;drvPicks()}});
+$("drvF").addEventListener("submit",e=>{e.preventDefault();const name=$("dName").value.trim();if(!name){$("dName").focus();return}const prev=RECS.get("driver-"+D.key);
+  put({id:"driver-"+D.key,type:"driver",car:D.key,date:today(),by:D.key,createdAt:prev?prev.createdAt:0,data:{name,nick:$("dNick").value.trim(),avatar:D.av,lic:D.lic,licDate:$("dLicD").value,renew:$("dRen").value,car:D.car,motto:$("dMotto").value.trim()}});
+  $("drvM").classList.remove("show");V.drv=D.key;toast("프로필 저장 🪪");if(D.done)D.done(D.key)});
+
+/* ---------- cycles ---------- */
+let cycCar=null;
+function cycDraw(get){$("cycL").innerHTML=TRACK.map(c=>{const[k,m]=get(c);return'<div class="cyc"><span>'+EMO[c]+" "+c+'</span><input data-ck2="'+c+'" inputmode="numeric" value="'+(k?num(k):"")+'" placeholder="-"><small>km</small><input data-cm="'+c+'" inputmode="numeric" value="'+(m||"")+'" placeholder="-"><small>개월</small></div>'}).join("")}
+function openCyc(car){cycCar=car;$("cycT").textContent="⚙ 교체 주기 · "+(carOf(car)||{}).name;cycDraw(c=>intv(car,c));$("cycM").classList.add("show")}
+$("cycL").addEventListener("input",e=>{if(e.target.dataset.ck2)fmtIn(e.target)});
+$("cycReset").addEventListener("click",()=>cycDraw(c=>DEF[c]));
+$("cycF").addEventListener("submit",e=>{e.preventDefault();const o={};TRACK.forEach(c=>{o[c]=[numOf($("cycL").querySelector('[data-ck2="'+c+'"]')),Math.round(numOf($("cycL").querySelector('[data-cm="'+c+'"]')))]});
+  const prev=RECS.get("carcfg-"+cycCar);put({id:"carcfg-"+cycCar,type:"cfg",car:cycCar,date:today(),createdAt:prev?prev.createdAt:0,data:o});$("cycM").classList.remove("show");toast("교체 주기를 저장했어요")});
+
+/* ---------- menu ---------- */
+async function openMenu(){
+  const me=drvOf(SESS.me),modeN={cloud:"☁️ 클라우드 계정",sheets:"📗 구글 시트",demo:"🎮 체험 모드"}[SESS.mode];
+  let inv="";
+  if(SESS.mode==="cloud"){inv='<div class="card"><div class="h">초대 코드 <span class="en">CREW</span></div><div class="code" id="invCode">······</div><div class="note" style="margin-top:8px">가족에게 이 코드를 알려 주면 같은 차고에 들어올 수 있어요.</div></div>';
+    sbc().from("garages").select("invite_code,name").eq("id",SESS.garageId).single().then(({data})=>{if(data&&$("invCode"))$("invCode").textContent=data.invite_code})}
+  $("menuBody").innerHTML=
+   '<div class="note" style="margin-bottom:6px">'+modeN+(SESS.email?" · "+esc(SESS.email):"")+(SESS.mode==="sheets"?" · 시트 연결됨":"")+'</div>'+inv+
+   '<button class="it" data-m="name">🏠 차고 이름 <span class="note" style="margin-left:auto">'+esc(SESS.garageName||"")+'</span></button>'+
+   '<button class="it" data-m="me">🪪 내 프로필 <span class="note" style="margin-left:auto">'+esc(me?me.name:"")+'</span></button>'+
+   (SESS.mode!=="cloud"?'<button class="it" data-m="who">🔁 드라이버 바꾸기</button>':"")+
+   '<button class="it" data-m="csv">📤 기록 내보내기 (CSV)</button>'+
+   '<button class="it" data-m="sync">🔄 지금 동기화</button>'+
+   '<button class="it" data-m="out" style="color:var(--orange)">🚪 '+(SESS.mode==="demo"?"체험 끝내기":"로그아웃 / 연결 해제")+'</button>'+
+   '<div class="note" style="margin-top:12px;text-align:center">GARAGE v1.0</div>';
+  $("menuM").classList.add("show")}
+$("menuBody").addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
+  if(m==="name"){const n=prompt("차고 이름",SESS.garageName||"");if(n==null)return;SESS.garageName=n.trim().slice(0,24);saveSess();if(SESS.mode==="cloud")await sbc().from("garages").update({name:SESS.garageName}).eq("id",SESS.garageId);$("menuM").classList.remove("show");render();return}
+  $("menuM").classList.remove("show");
+  if(m==="me")openDrv(SESS.me);
+  if(m==="who"){SESS.me="";saveSess();showStart("driver")}
+  if(m==="sync"){toast("동기화 중…");await refresh();toast(online?"최신 상태예요":"연결할 수 없어요")}
+  if(m==="csv"){const rows=[["날짜","차량","구분","항목","금액","리터/kWh","주행거리","메모","기록자"]].concat(logs("all").map(x=>[x.date,(carOf(x.car)||{}).name||x.car,x.kind==="fuel"?"주유":"정비",x.cat||"",x.amount,x.liters||"",x.odo||"",x.memo||"",(drvOf(x.by)||{}).name||x.by]));
+    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="garage-"+today()+".csv";a.click()}
+  if(m==="out"){if(OUT.length&&!confirm("아직 업로드되지 않은 기록 "+OUT.length+"건이 있어요. 그래도 나갈까요?"))return;
+    if(SESS.mode==="cloud")try{await sbc().auth.signOut()}catch(err){}
+    if(SESS.mode==="demo"){ls.del("gar-demo");demoMem=null}
+    SESS=null;ls.del("gar-sess");RECS=new Map();OUT=[];showStart()}
+});
+
+/* ---------- start / onboarding ---------- */
+function showStart(step){$("start").classList.add("show");$("tabs").classList.add("hide");$("app").classList.add("hide");renderStart(step||"title")}
+function hideStart(){$("start").classList.remove("show");$("tabs").classList.remove("hide");$("app").classList.remove("hide")}
+let stErr="";
+function renderStart(step){const s=$("startIn");const logo='<div class="big-logo">GAR<br>AGE</div><div class="tag">우리 차 관리</div>';
+  if(step==="title"){s.innerHTML=logo+'<button class="press" id="pressBtn">PRESS START</button>';$("pressBtn").onclick=()=>renderStart("mode");return}
+  if(step==="mode"){s.innerHTML=logo+'<div class="panel"><div class="h">시작 방법 <span class="en">SELECT MODE</span></div>'+
+    (cloudOn()?'<button class="mode" data-st="cloud"><span class="e">☁️</span><span><b>계정으로 시작</b><small>이메일 가입 · 가족과 초대 코드로 함께</small></span></button>':"")+
+    '<button class="mode" data-st="sheets"><span class="e">📗</span><span><b>구글 시트 연결</b><small>내 구글 드라이브에 저장 · 무료</small></span></button>'+
+    '<button class="mode" data-st="demo"><span class="e">🎮</span><span><b>체험하기</b><small>예시 데이터로 둘러보기 · 휴대폰에만 저장</small></span></button></div>';return}
+  if(step==="sheets"){s.innerHTML=logo+'<form class="panel" id="shF"><div class="h">📗 구글 시트 연결</div>'+
+    '<div class="f"><label>Apps Script 웹 앱 URL</label><input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(ls.get("gar-lasturl",""))+'"></div>'+
+    '<div class="f"><label>비밀번호</label><input id="shKey" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
+    '<div class="btns"><button type="button" data-st="mode">뒤로</button><button class="go">연결</button></div></form>';
+    $("shF").onsubmit=async e=>{e.preventDefault();const url=$("shUrl").value.trim(),key=$("shKey").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)){stErr="URL을 확인해 주세요";renderStart("sheets");return}
+      stErr="";$("shF").querySelector(".err").textContent="확인 중…";SESS={mode:"sheets",url,key,me:"",garageName:"우리 차고"};
+      try{await Sheets.load();ls.set("gar-lasturl",url);saveSess();openStore();await refresh();renderStart("driver")}catch(err){SESS=null;stErr=String(err.message)==="auth"?"비밀번호가 맞지 않아요":"연결하지 못했어요";renderStart("sheets")}};return}
+  if(step==="cloud"){s.innerHTML=logo+'<form class="panel" id="clF"><div class="h">☁️ 계정</div>'+
+    '<div class="f"><label>이메일</label><input id="clE" type="email" autocomplete="email"></div><div class="f"><label>비밀번호 (6자 이상)</label><input id="clP" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
+    '<div class="btns"><button type="button" id="clUp">가입</button><button class="go">로그인</button></div><div class="btns" style="margin-top:6px"><button type="button" data-st="mode">뒤로</button></div></form>';
+    const go=async up=>{const email=$("clE").value.trim(),password=$("clP").value;if(!email||password.length<6){stErr="이메일과 6자 이상 비밀번호를 입력해 주세요";renderStart("cloud");return}
+      $("clF").querySelector(".err").textContent="확인 중…";
+      const r=up?await sbc().auth.signUp({email,password}):await sbc().auth.signInWithPassword({email,password});
+      if(r.error){stErr=up?"가입하지 못했어요: "+r.error.message:"이메일 또는 비밀번호가 맞지 않아요";renderStart("cloud");return}
+      if(!r.data.session){stErr="메일함에서 인증 링크를 누른 뒤 로그인해 주세요";renderStart("cloud");return}
+      stErr="";cloudGarages(r.data.user)};
+    $("clF").onsubmit=e=>{e.preventDefault();go(false)};$("clUp").onclick=()=>go(true);return}
+  if(step==="driver"){const ds=drivers();s.innerHTML=logo+'<div class="panel"><div class="h">드라이버 선택 <span class="en">SELECT DRIVER</span></div><div class="dsel">'+
+    ds.map(d=>'<button data-pickdrv="'+esc(d.key)+'"><div class="av">'+(d.avatar||"😎")+'</div><b>'+esc(d.name)+'</b><div class="note">LV '+lvOf(xpOf(d.key))+'</div></button>').join("")+
+    '<button data-pickdrv="new"><div class="av" style="background:rgba(255,255,255,.08)">＋</div><b>새 드라이버</b></button></div></div>';return}
+}
+$("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-pickdrv],[data-gact]");if(!b)return;
+  if(b.dataset.st){stErr="";if(b.dataset.st==="demo"){SESS={mode:"demo",me:"",garageName:"체험 차고"};saveSess();openStore();refresh().then(()=>renderStart("driver"));return}renderStart(b.dataset.st);return}
+  if(b.dataset.pickdrv){const k=b.dataset.pickdrv;if(k==="new"){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv("d"+uid(),key=>enter(key));return}
+    const d=drvOf(k);if(d&&d.virtual){openDrv(k,key=>enter(key));hideStart();$("app").classList.add("hide");return}enter(k)}
+});
+$("drvM").addEventListener("click",e=>{if(e.target===$("drvM")&&!SESS.me)showStart("driver")});
+function enter(key){SESS.me=key;saveSess();hideStart();V.drv=null;render();if(!cars().length)setTimeout(()=>openCar(null),300)}
+async function cloudGarages(user){
+  const{data}=await sbc().rpc("my_garages");const gs=data||[];const s=$("startIn");
+  s.innerHTML='<div class="big-logo">GAR<br>AGE</div><div class="panel"><div class="h">내 차고 <span class="en">GARAGES</span></div>'+
+   gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>'+g.members+'명</small></span></button>').join("")+
+   '<div class="f" style="margin-top:14px"><label>새 차고 만들기</label><input id="gNew" placeholder="예: 우리집 차고" maxlength="24"></div><div class="btns" style="margin-top:4px"><button class="go" data-gact="new">＋ 만들기</button></div>'+
+   '<div class="f" style="margin-top:14px"><label>초대 코드로 참여</label><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"></div><div class="btns" style="margin-top:4px"><button data-gact="join">참여하기</button></div><div class="err" id="gErr"></div></div>';
+  s.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
+    if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
+    if(b.dataset.gact==="new"){const n=$("gNew").value.trim()||"우리 차고";const r=await sbc().rpc("create_garage",{p_name:n});if(r.error){$("gErr").textContent="만들지 못했어요";return}g=r.data}
+    if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent="코드를 확인해 주세요";return}g=r.data}
+    if(!g)return;s.onclick=null;SESS={mode:"cloud",garageId:g.id,garageName:g.name,me:user.id,email:user.email};saveSess();openStore();await refresh();
+    if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");SESS.me="";openDrv(user.id,k=>enter(k));SESS.me=user.id;return}
+    enter(user.id)};
+}
+
+/* ---------- demo data ---------- */
+function seedDemo(){const now=Date.now(),R=[];let n=0;const rec=(type,car,date,by,data,id)=>R.push({id:id||"d"+(n++),type,car,date,by,data,createdAt:now-1e6+n,updatedAt:now});
+  rec("driver","jun",today(),"jun",{name:"준호",nick:"새벽의 질주자",avatar:"😎",lic:"1종 보통",licDate:"2012-03-15",renew:dsOf(new Date(Date.now()+40*864e5)),car:"k5",motto:"안전운전이 최고의 튜닝"},"driver-jun");
+  rec("driver","min",today(),"min",{name:"지민",nick:"레이 마스터",avatar:"🦊",lic:"2종 보통",licDate:"2018-07-02",renew:"2028-07-02",car:"ray",motto:"주차는 한 번에"},"driver-min");
+  rec("car","k5",today(),"jun",{name:"K5",model:"기아 K5",year:"2019",plate:"12가 3456",body:"sedan",color:"#f4f5f7",fuel:"휘발유",owner:"jun",insExp:dsOf(new Date(Date.now()+21*864e5)),inspDue:"2027-05-10",tire:"215/55R17",oil:"5W-30"},"carinfo-k5");
+  rec("car","ray",today(),"min",{name:"레이",model:"기아 레이",year:"2012",plate:"34나 7890",body:"compact",color:"#7fd8be",fuel:"휘발유",owner:"min",insExp:"2027-03-02",inspDue:dsOf(new Date(Date.now()-5*864e5)),tire:"155/70R14",oil:"5W-30"},"carinfo-ray");
+  const day=d=>dsOf(new Date(Date.now()-d*864e5));
+  let o1=84200,o2=61300;
+  for(let d=240;d>=2;d-=9){o1+=Math.round(380+Math.random()*120);rec("log","k5",day(d),"jun",{kind:"fuel",amount:Math.round((52000+Math.random()*16000)/100)*100,liters:+(33+Math.random()*9).toFixed(1),odo:o1,cat:"",memo:Math.random()<.3?"셀프주유":""})}
+  for(let d=236;d>=4;d-=12){o2+=Math.round(260+Math.random()*90);rec("log","ray",day(d),"min",{kind:"fuel",amount:Math.round((38000+Math.random()*9000)/100)*100,liters:+(22+Math.random()*6).toFixed(1),odo:o2,cat:"",memo:""})}
+  rec("log","k5",day(200),"jun",{kind:"service",amount:89000,liters:0,odo:84900,cat:"엔진오일",memo:"합성유"});
+  rec("log","k5",day(150),"jun",{kind:"service",amount:25000,liters:0,odo:86100,cat:"에어컨필터",memo:""});
+  rec("log","k5",day(60),"jun",{kind:"service",amount:15000,liters:0,odo:0,cat:"세차",memo:"손세차"});
+  rec("log","k5",day(30),"jun",{kind:"service",amount:15000,liters:0,odo:0,cat:"세차",memo:""});
+  rec("log","ray",day(230),"min",{kind:"service",amount:62000,liters:0,odo:61400,cat:"엔진오일",memo:""});
+  rec("log","ray",day(95),"min",{kind:"service",amount:340000,liters:0,odo:64000,cat:"타이어",memo:"타이어 4개"});
+  rec("log","ray",day(40),"min",{kind:"service",amount:18000,liters:0,odo:0,cat:"와이퍼",memo:""});
+  rec("cfg","ray",today(),"min",Object.assign({},DEF,{"엔진오일":[7000,12]}),"carcfg-ray");
+  return R}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  if(!SESS){showStart();return}
+  if(SESS.mode==="cloud"){if(!cloudOn()){SESS=null;showStart();return}const{data}=await sbc().auth.getSession();if(!data.session){SESS=null;ls.del("gar-sess");showStart("cloud");return}}
+  openStore();
+  if(!SESS.me){await refresh();showStart("driver");return}
+  hideStart();render();refresh();
+})();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
