@@ -324,6 +324,13 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 /* sticky modal header with close */
 .mh{position:sticky;top:-14px;z-index:3;margin:-14px -14px 8px;padding:20px 14px 10px;background:linear-gradient(180deg,#06202e 80%,rgba(6,32,46,0))}
 .ibtn.x{flex:0 0 auto;font-size:16px;font-weight:700}
+.pitw{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:-22px;color:var(--c)}
+.pitw .pit{margin:0;width:54px;height:54px;position:relative}
+.pitw .pit svg{width:24px;height:24px}
+.pitw .pit i{position:absolute;right:9px;top:8px;font-style:normal;font-weight:900;font-size:15px;line-height:1}
+.pitw .n{font-family:var(--hud);font-size:8.5px;letter-spacing:1px;color:var(--c);white-space:nowrap}
+.tab .n{white-space:nowrap}
+html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:700;font-size:9.5px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -339,11 +346,11 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 
 <nav class="tabs" id="tabs">
   <div class="in">
-    <button class="tab" data-tab="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15l2.2-5.2A2 2 0 0 1 7 8.6h10a2 2 0 0 1 1.8 1.2L21 15v3h-2.2M3 15v3h2.2M3 15h18M8.8 18h6.4"/><circle cx="7" cy="18" r="1.9"/><circle cx="17" cy="18" r="1.9"/></svg><span class="n">GARAGE</span></button>
-    <button class="tab" data-tab="missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span class="n">MISSION</span><span class="badge hide"></span></button>
-    <button class="pit" id="pitBtn" aria-label="+"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 21h20M5 21V12M10 21V5M15 21v-9M20 21V9"/></svg><span class="n">STATS</span></button>
-    <button class="tab" data-tab="driver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="1"/><circle cx="8.5" cy="11" r="2.4"/><path d="M5 17c.8-1.9 2-2.8 3.5-2.8S11.2 15 12 17M14.5 10h5M14.5 13.5h4"/></svg><span class="n">DRIVER</span></button>
+    <button class="tab" data-tab="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15l2.2-5.2A2 2 0 0 1 7 8.6h10a2 2 0 0 1 1.8 1.2L21 15v3h-2.2M3 15v3h2.2M3 15h18M8.8 18h6.4"/><circle cx="7" cy="18" r="1.9"/><circle cx="17" cy="18" r="1.9"/></svg><span class="n" data-l="garage">GARAGE</span></button>
+    <button class="tab" data-tab="missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span class="n" data-l="missions">MISSION</span><span class="badge hide"></span></button>
+    <button class="pitw" id="pitBtn" aria-label="add record"><span class="pit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M7 8h4M14 10h2a2 2 0 0 1 2 2v3.5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><i>+</i></span><span class="n" data-l="pit">ЗАПИСЬ</span></button>
+    <button class="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 21h20M5 21V12M10 21V5M15 21v-9M20 21V9"/></svg><span class="n" data-l="stats">STATS</span></button>
+    <button class="tab" data-tab="driver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="1"/><circle cx="8.5" cy="11" r="2.4"/><path d="M5 17c.8-1.9 2-2.8 3.5-2.8S11.2 15 12 17M14.5 10h5M14.5 13.5h4"/></svg><span class="n" data-l="driver">DRIVER</span></button>
   </div>
 </nav>
 
@@ -363,7 +370,7 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.6"
+  VERSION: "1.6.1"
 };
 
 /* ---------- utils ---------- */
@@ -629,8 +636,10 @@ const wantedBox=(k,extra)=>{const h=heat(k),st=wantedStars(h),mi=missions(k),urg
   return'<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m"><b>'+(st?"WANTED LV "+st:"ALL CLEAR")+'</b><small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠ ":"● ")+esc(x.n)).join("  "):T("긴급 미션 없음","Срочных миссий нет","No urgent missions"))+'</small></span>'+(extra||'<span class="arrow">›</span>')+'</button>'};
 
 /* ---------- render ---------- */
+const TABL=()=>({garage:T("","ГАРАЖ","GARAGE"),missions:T("","МИССИИ","MISSIONS"),pit:T("","ЗАПИСЬ","ADD LOG"),stats:T("","СТАТИСТИКА","STATS"),driver:T("","ВОДИТЕЛЬ","DRIVER")});
 function render(){
   if(!SESS||!SESS.me)return;
+  const tl=TABL();document.querySelectorAll("[data-l]").forEach(e=>e.textContent=tl[e.dataset.l]);
   $("gName").textContent=SESS.garageName||(SESS.mode==="demo"?T("체험 모드","Демо","Demo"):"");
   [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.tab===V.tab));
   const dueAll=cars().reduce((a,c)=>a+heat(c.key).due,0),bd=document.querySelector('.tab[data-tab="missions"] .badge');

@@ -307,3 +307,10 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 /* sticky modal header with close */
 .mh{position:sticky;top:-14px;z-index:3;margin:-14px -14px 8px;padding:20px 14px 10px;background:linear-gradient(180deg,#06202e 80%,rgba(6,32,46,0))}
 .ibtn.x{flex:0 0 auto;font-size:16px;font-weight:700}
+.pitw{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:-22px;color:var(--c)}
+.pitw .pit{margin:0;width:54px;height:54px;position:relative}
+.pitw .pit svg{width:24px;height:24px}
+.pitw .pit i{position:absolute;right:9px;top:8px;font-style:normal;font-weight:900;font-size:15px;line-height:1}
+.pitw .n{font-family:var(--hud);font-size:8.5px;letter-spacing:1px;color:var(--c);white-space:nowrap}
+.tab .n{white-space:nowrap}
+html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:700;font-size:9.5px;letter-spacing:.5px}

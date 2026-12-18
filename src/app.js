@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.6"
+  VERSION: "1.6.1"
 };
 
 /* ---------- utils ---------- */
@@ -272,8 +272,10 @@ const wantedBox=(k,extra)=>{const h=heat(k),st=wantedStars(h),mi=missions(k),urg
   return'<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m"><b>'+(st?"WANTED LV "+st:"ALL CLEAR")+'</b><small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠ ":"● ")+esc(x.n)).join("  "):T("긴급 미션 없음","Срочных миссий нет","No urgent missions"))+'</small></span>'+(extra||'<span class="arrow">›</span>')+'</button>'};
 
 /* ---------- render ---------- */
+const TABL=()=>({garage:T("","ГАРАЖ","GARAGE"),missions:T("","МИССИИ","MISSIONS"),pit:T("","ЗАПИСЬ","ADD LOG"),stats:T("","СТАТИСТИКА","STATS"),driver:T("","ВОДИТЕЛЬ","DRIVER")});
 function render(){
   if(!SESS||!SESS.me)return;
+  const tl=TABL();document.querySelectorAll("[data-l]").forEach(e=>e.textContent=tl[e.dataset.l]);
   $("gName").textContent=SESS.garageName||(SESS.mode==="demo"?T("체험 모드","Демо","Demo"):"");
   [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.tab===V.tab));
   const dueAll=cars().reduce((a,c)=>a+heat(c.key).due,0),bd=document.querySelector('.tab[data-tab="missions"] .badge');
