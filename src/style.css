@@ -266,3 +266,28 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 .mini{font-size:12px;font-weight:700;color:var(--c)}
 .holo .reticle::after{content:"";position:absolute;left:50%;top:-6px;width:2px;height:12px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .holo .reticle{opacity:.55}
+
+/* ---------- intro → auth ---------- */
+.start .in{overflow:hidden}
+#sLangs{position:absolute;right:16px;top:calc(var(--safe-t) + 12px);z-index:3;margin:0}
+.lockup{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);transition:top .9s cubic-bezier(.7,0,.2,1),transform .9s cubic-bezier(.7,0,.2,1);text-align:center;z-index:2}
+.start.up .lockup{top:calc(var(--safe-t) + 34px);transform:translateY(0) scale(.72);transform-origin:top center}
+.lockup .tacho{width:min(64vw,250px);margin-top:10px}
+.start.up .lockup .tag{opacity:.0;transition:opacity .4s}
+.needle{transform-origin:100px 100px;transform:rotate(-90deg);animation:rev 2.2s cubic-bezier(.3,0,.2,1) .3s forwards}
+@keyframes rev{0%{transform:rotate(-90deg)}45%{transform:rotate(78deg)}60%{transform:rotate(70deg)}100%{transform:rotate(-8deg)}}
+.start.up .needle{animation:idle 2.4s ease-in-out infinite alternate;transform:rotate(-8deg)}
+@keyframes idle{from{transform:rotate(-12deg)}to{transform:rotate(-4deg)}}
+.authp{position:absolute;left:18px;right:18px;bottom:calc(18px + var(--safe-b));top:calc(var(--safe-t) + 230px);display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transform:translateY(30px);pointer-events:none;transition:opacity .5s .55s,transform .5s .55s;max-width:420px;margin:0 auto;overflow:auto;scrollbar-width:none}
+.start.up .authp{opacity:1;transform:none;pointer-events:auto}
+.seg.wide{display:flex;margin-bottom:6px}.seg.wide button{flex:1;padding:11px;font-size:14px}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--txt)}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .box{width:22px;height:22px;border:1px solid var(--line2);background:rgba(0,10,16,.7);display:grid;place-items:center;flex:0 0 auto}
+.chk input:checked+.box{background:var(--c);box-shadow:0 0 10px rgba(62,242,255,.6)}
+.chk input:checked+.box::after{content:"";width:6px;height:11px;border:solid #001218;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.alt{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--sub)}
+.alt button{color:var(--sub);font-weight:700;padding:6px}
+.row2{display:flex;gap:6px}.row2 input{flex:1}
+.btns .go.sm,.go.sm{flex:0 0 52px;width:52px;height:42px;background:var(--c);color:#001218;font-weight:900;font-size:18px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+@media (max-height:700px){.authp{top:calc(var(--safe-t) + 190px)}.start.up .lockup{transform:translateY(0) scale(.6);top:calc(var(--safe-t) + 22px)}}

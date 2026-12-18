@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.2"
+  VERSION: "1.3"
 };
 
 /* ---------- utils ---------- */
@@ -62,8 +62,12 @@ const licN=l=>LICN[l]?T(l,LICN[l][0],LICN[l][1]):(l||"-");
 const AVS=["😎","🧑‍✈️","🦊","🐯","🐼","🐰","🦁","🐺","👩","🧔","👱‍♀️","🤖"];
 
 /* ---------- session ---------- */
-let SESS=jp(ls.get("gar-sess"),null);
-const saveSess=()=>ls.set("gar-sess",JSON.stringify(SESS));
+let REMEMBER=ls.get("gar-remember","1")==="1";
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+let SESS=jp(ls.get("gar-sess"),null)||jp(ss.get("gar-sess"),null);
+// "로그인 상태 유지" 체크 = localStorage(앱을 다시 열어도 바로 내 차고), 해제 = 이번 실행 동안만
+const saveSess=()=>{const v=JSON.stringify(SESS);if(REMEMBER){ls.set("gar-sess",v);ss.del("gar-sess")}else{ss.set("gar-sess",v);ls.del("gar-sess")}};
+const clearSess=()=>{ls.del("gar-sess");ss.del("gar-sess")};
 const sid=()=>!SESS?"":SESS.mode==="cloud"?"c:"+SESS.garageId:SESS.mode==="sheets"?"s:"+SESS.url.slice(-30):"demo";
 
 /* ---------- backends ---------- */
@@ -92,7 +96,7 @@ const Sheets={
 };
 let sb=null;
 const cloudOn=()=>!!(CFG.SUPABASE_URL&&CFG.SUPABASE_KEY&&window.supabase);
-function sbc(){if(!sb&&cloudOn())sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);return sb}
+function sbc(){if(!sb&&cloudOn())sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:REMEMBER?window.localStorage:window.sessionStorage}});return sb}
 const Cloud={
   async load(){const{data,error}=await sbc().from("records").select("*").eq("garage_id",SESS.garageId);if(error)throw error;
     return data.map(x=>({id:x.id,type:x.type,car:x.car||"",date:x.date||"",by:x.by||"",data:x.data||{},createdAt:+x.created_at||0,updatedAt:+x.updated_at||0}))},
@@ -388,7 +392,7 @@ function buildModals(){
 document.addEventListener("click",e=>{
   const q=s=>e.target.closest(s);
   const cl=q("[data-close]");if(cl){cl.closest(".back").classList.remove("show");return}
-  if(e.target.classList&&e.target.classList.contains("back")){if(e.target.id==="drvM"&&SESS&&!SESS.me){showStart("driver")}e.target.classList.remove("show");return}
+  if(e.target.classList&&e.target.classList.contains("back")){if(e.target.id==="drvM"&&SESS&&!SESS.me){showStart(SESS.mode==="cloud"?"auth":"driver")}e.target.classList.remove("show");return}
   if(!SESS||!SESS.me||e.target.closest(".start"))return;
   let x;
   if(x=q("[data-tab]")){V.tab=x.dataset.tab;ls.set("gar-tab",V.tab);V.sel=-1;render();scrollTo({top:0});return}
@@ -528,68 +532,94 @@ async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setL
   if(m==="out"){if(OUT.length&&!confirm(T("업로드 안 된 기록 "+OUT.length+"건이 있어요. 나갈까요?","Не отправлено записей: "+OUT.length+". Всё равно выйти?",OUT.length+" records not uploaded yet. Log out anyway?")))return;
     if(SESS.mode==="cloud")try{await sbc().auth.signOut()}catch(err){}
     if(SESS.mode==="demo"){ls.del("gar-demo");demoMem=null}
-    SESS=null;ls.del("gar-sess");RECS=new Map();OUT=[];showStart()}}
+    SESS=null;clearSess();RECS=new Map();OUT=[];showStart("auth")}}
 
 /* ---------- start / onboarding ---------- */
-function showStart(step){$("start").classList.add("show");$("tabs").classList.add("hide");$("app").classList.add("hide");renderStart(step||"title")}
+const TACHO='<svg class="tacho" viewBox="0 0 200 118"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#3ef2ff"/><stop offset=".62" stop-color="#3ef2ff"/><stop offset=".78" stop-color="#ffb020"/><stop offset="1" stop-color="#ff1744"/></linearGradient></defs>'+
+  '<path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="rgba(62,242,255,.12)" stroke-width="10"/><path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="url(#tg)" stroke-width="10" stroke-dasharray="3 3"/>'+
+  '<path d="M156,43 A80,80 0 0 1 180,100" fill="none" stroke="#ff1744" stroke-width="10" style="filter:drop-shadow(0 0 6px #ff1744)"/>'+
+  [0,1,2,3,4,5,6,7,8].map(i=>{const a=Math.PI*(1-i/8),x=100+64*Math.cos(a),y=100-64*Math.sin(a);return'<text x="'+x.toFixed(1)+'" y="'+(y+3).toFixed(1)+'" font-family="Orbitron,sans-serif" font-size="8" fill="'+(i>=7?"#ff3b4e":"#6e98ab")+'" text-anchor="middle">'+i+'</text>'}).join("")+
+  '<g class="needle"><line x1="100" y1="100" x2="100" y2="30" stroke="#fff" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #fff)"/></g><circle cx="100" cy="100" r="7" fill="#02060c" stroke="#3ef2ff" stroke-width="2"/>'+
+  '<text x="100" y="116" font-family="Orbitron,sans-serif" font-size="6.5" letter-spacing="2" fill="#6e98ab" text-anchor="middle">x1000 RPM</text></svg>';
+let stErr="",authMode=ls.get("gar-authmode","login"),introT=null;
+function showStart(step){$("start").classList.add("show");$("tabs").classList.add("hide");$("app").classList.add("hide");renderStart(step||"intro")}
 function hideStart(){$("start").classList.remove("show");$("tabs").classList.remove("hide");$("app").classList.remove("hide")}
-const TACHO='<svg class="tacho" viewBox="0 0 200 110"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#19e6d4"/><stop offset=".6" stop-color="#ffd23f"/><stop offset=".8" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff1744"/></linearGradient></defs>'+
-  '<path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="url(#tg)" stroke-width="12" stroke-dasharray="4 3"/>'+
-  '<path d="M156,43 A80,80 0 0 1 180,100" fill="none" stroke="#ff1744" stroke-width="12" style="filter:drop-shadow(0 0 6px #ff1744)"/>'+
-  '<line x1="100" y1="100" x2="166" y2="56" stroke="#fff" stroke-width="4" stroke-linecap="round" style="transform-origin:100px 100px;animation:needle 1.6s ease-in-out infinite alternate"/><circle cx="100" cy="100" r="8" fill="#fff"/>'+
-  '<style>@keyframes needle{from{transform:rotate(-120deg)}to{transform:rotate(4deg)}}</style></svg>';
-let stErr="";
-function renderStart(step){const s=$("startIn");
-  const langs='<div class="langs">'+[["ko","한국어"],["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("")+'</div>';
-  const logo=langs+'<div class="big-logo">RED<i>LINE</i></div>'+TACHO+'<div class="tag">'+T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")+'</div>';
-  if(step==="title"){s.innerHTML=logo+'<button class="press" data-st="mode">PRESS START</button>';return}
-  if(step==="mode"){s.innerHTML=logo+'<div class="panel"><div class="h">'+T("시작 방법","Как начать","How to start")+' <span class="en">SELECT MODE</span></div>'+
-    (cloudOn()?'<button class="mode" data-st="cloud"><span class="e">☁️</span><span><b>'+T("계정으로 시작","Войти в аккаунт","Sign in")+'</b><small>'+T("이메일 가입 · 가족과 초대 코드로 함께","Email · семья по коду приглашения","Email · family joins with an invite code")+'</small></span></button>':"")+
-    '<button class="mode" data-st="sheets"><span class="e">📗</span><span><b>'+T("구글 시트 연결","Google Таблица","Google Sheets")+'</b><small>'+T("내 구글 드라이브에 저장","Данные в вашем Google Диске","Data stays in your Google Drive")+'</small></span></button>'+
-    '<button class="mode" data-st="demo"><span class="e">🎮</span><span><b>'+T("체험하기","Демо","Try demo")+'</b><small>'+T("예시 데이터로 둘러보기","Посмотреть на примере","Explore with sample data")+'</small></span></button></div>';return}
-  if(step==="sheets"){s.innerHTML=logo+'<form class="panel" id="shF"><div class="h">📗 Google Sheets</div>'+
+function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만 바꿈)
+  const s=$("startIn");if($("lockup"))return;
+  s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo">RED<i>LINE</i></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
+function paintLangs(step){$("sLangs").innerHTML=[["ko","한국어"],["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("");
+  $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
+function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");
+  if(step==="intro"){st.classList.remove("up");p.innerHTML="";clearTimeout(introT);introT=setTimeout(()=>renderStart("auth"),2600);return}
+  st.classList.add("up");
+  if(step==="auth"){
+    p.innerHTML='<form id="auF" autocomplete="on"><div class="seg wide"><button type="button" data-am="login" class="'+(authMode==="login"?"on":"")+'">'+T("로그인","Войти","Log in")+'</button><button type="button" data-am="signup" class="'+(authMode==="signup"?"on":"")+'">'+T("회원가입","Регистрация","Sign up")+'</button></div>'+
+     '<div class="f"><label>Email</label><input id="auE" type="email" autocomplete="email" inputmode="email" value="'+esc(ls.get("gar-email",""))+'"></div>'+
+     '<div class="f"><label>'+T("비밀번호","Пароль","Password")+(authMode==="signup"?T(" (6자 이상)"," (от 6 символов)"," (6+ chars)"):"")+'</label><input id="auP" type="password" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'"></div>'+
+     (authMode==="signup"?'<div class="f"><label>'+T("비밀번호 확인","Повторите пароль","Repeat password")+'</label><input id="auP2" type="password" autocomplete="new-password"></div>':"")+
+     '<label class="chk"><input type="checkbox" id="auR"'+(REMEMBER?" checked":"")+'><span class="box"></span>'+T("로그인 상태 유지","Запомнить меня","Remember me")+'</label>'+
+     '<div class="err" id="auErr">'+esc(stErr)+'</div>'+
+     '<div class="btns" style="margin-top:4px"><button class="go" id="auGo">'+(authMode==="login"?T("로그인","Войти","Log in"):T("가입하고 시작","Создать аккаунт","Create account"))+'</button></div></form>'+
+     '<div class="alt"><button data-st="sheets">📗 Google Sheets</button><span>·</span><button data-st="demo">🎮 '+T("체험하기","Демо","Demo")+'</button></div>';
+    $("auF").onsubmit=e=>{e.preventDefault();doAuth()};return}
+  if(step==="sheets"){p.innerHTML='<form id="shF"><div class="h">📗 Google Sheets</div>'+
     '<div class="f"><label>Apps Script URL</label><input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(ls.get("gar-lasturl",""))+'"></div>'+
-    '<div class="f"><label>'+T("비밀번호","Пароль","Password")+'</label><input id="shKey" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
-    '<div class="btns"><button type="button" data-st="mode">'+T("뒤로","Назад","Back")+'</button><button class="go">'+T("연결","Подключить","Connect")+'</button></div></form>';
-    $("shF").onsubmit=async e=>{e.preventDefault();const url=$("shUrl").value.trim(),key=$("shKey").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)){stErr=T("URL을 확인해 주세요","Проверьте URL","Check the URL");renderStart("sheets");return}
+    '<div class="f"><label>'+T("비밀번호","Пароль","Password")+'</label><input id="shKey" type="password" autocomplete="current-password"></div>'+
+    '<label class="chk"><input type="checkbox" id="auR"'+(REMEMBER?" checked":"")+'><span class="box"></span>'+T("로그인 상태 유지","Запомнить меня","Remember me")+'</label><div class="err">'+esc(stErr)+'</div>'+
+    '<div class="btns"><button type="button" data-st="auth">'+T("뒤로","Назад","Back")+'</button><button class="go">'+T("연결","Подключить","Connect")+'</button></div></form>';
+    $("shF").onsubmit=async e=>{e.preventDefault();setRemember($("auR").checked);const url=$("shUrl").value.trim(),key=$("shKey").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)){stErr=T("URL을 확인해 주세요","Проверьте URL","Check the URL");renderStart("sheets");return}
       stErr="";$("shF").querySelector(".err").textContent="…";SESS={mode:"sheets",url,key,me:"",garageName:T("우리 차고","Наш гараж","Our garage")};
       try{await Sheets.load();ls.set("gar-lasturl",url);saveSess();openStore();await refresh();renderStart("driver")}catch(err){SESS=null;stErr=String(err.message)==="auth"?T("비밀번호가 맞지 않아요","Неверный пароль","Wrong password"):T("연결하지 못했어요","Не удалось подключиться","Couldn't connect");renderStart("sheets")}};return}
-  if(step==="cloud"){s.innerHTML=logo+'<form class="panel" id="clF"><div class="h">☁️ '+T("계정","Аккаунт","Account")+'</div>'+
-    '<div class="f"><label>Email</label><input id="clE" type="email" autocomplete="email"></div><div class="f"><label>'+T("비밀번호 (6자 이상)","Пароль (от 6 символов)","Password (6+ chars)")+'</label><input id="clP" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
-    '<div class="btns"><button type="button" id="clUp">'+T("가입","Регистрация","Sign up")+'</button><button class="go">'+T("로그인","Войти","Log in")+'</button></div><div class="btns" style="margin-top:6px"><button type="button" data-st="mode">'+T("뒤로","Назад","Back")+'</button></div></form>';
-    const go=async up=>{const email=$("clE").value.trim(),password=$("clP").value;if(!email||password.length<6){stErr=T("이메일과 6자 이상 비밀번호를 입력해 주세요","Введите email и пароль от 6 символов","Enter email and a 6+ char password");renderStart("cloud");return}
-      $("clF").querySelector(".err").textContent="…";
-      const r=up?await sbc().auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sbc().auth.signInWithPassword({email,password});
-      if(r.error){stErr=up?T("가입하지 못했어요: ","Ошибка регистрации: ","Sign-up failed: ")+r.error.message:T("이메일 또는 비밀번호가 맞지 않아요","Неверный email или пароль","Wrong email or password");renderStart("cloud");return}
-      if(!r.data.session){stErr=T("메일함에서 인증 링크를 누른 뒤 로그인해 주세요","Подтвердите email по ссылке в письме и войдите","Confirm your email via the link, then log in");renderStart("cloud");return}
-      stErr="";cloudGarages(r.data.user)};
-    $("clF").onsubmit=e=>{e.preventDefault();go(false)};$("clUp").onclick=()=>go(true);return}
-  if(step==="driver"){const ds=drivers();s.innerHTML=logo+'<div class="panel"><div class="h">'+T("드라이버 선택","Выбор водителя","Select driver")+' <span class="en">SELECT DRIVER</span></div><div class="dsel">'+
+  if(step==="driver"){const ds=drivers();p.innerHTML='<div class="h">'+T("드라이버 선택","Выбор водителя","Select driver")+' <span class="en">SELECT DRIVER</span></div><div class="dsel">'+
     ds.map(d=>'<button data-pickdrv="'+esc(d.key)+'"><div class="av">'+(d.avatar||"😎")+'</div><b>'+esc(d.name)+'</b><div class="note">LV '+lvOf(xpOf(d.key))+'</div></button>').join("")+
-    '<button data-pickdrv="new"><div class="av" style="background:rgba(255,255,255,.08)">＋</div><b>'+T("새 드라이버","Новый водитель","New driver")+'</b></button></div></div>';return}
+    '<button data-pickdrv="new"><div class="av" style="background:rgba(62,242,255,.08)">＋</div><b>'+T("새 드라이버","Новый водитель","New driver")+'</b></button></div>'+
+    '<div class="alt"><button data-st="auth">‹ '+T("처음으로","В начало","Back")+'</button></div>';return}
 }
-$("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-pickdrv],[data-slang]");if(!b)return;
-  if(b.dataset.slang){setLang(b.dataset.slang);renderStart(b.dataset.step);return}
-  if(b.dataset.st){stErr="";if(b.dataset.st==="demo"){SESS={mode:"demo",me:"",garageName:T("체험 차고","Демо-гараж","Demo garage")};saveSess();openStore();refresh().then(()=>renderStart("driver"));return}renderStart(b.dataset.st);return}
+function setRemember(v){if(v!==REMEMBER){REMEMBER=v;ls.set("gar-remember",v?"1":"0");sb=null}}
+async function doAuth(){
+  setRemember($("auR").checked);
+  const email=$("auE").value.trim(),pw=$("auP").value,err=m=>{stErr=m;$("auErr").textContent=m};
+  if(!email||pw.length<6)return err(T("이메일과 6자 이상 비밀번호를 입력해 주세요","Введите email и пароль от 6 символов","Enter email and a 6+ char password"));
+  if(authMode==="signup"&&$("auP2").value!==pw)return err(T("비밀번호가 서로 달라요","Пароли не совпадают","Passwords don't match"));
+  if(!cloudOn())return err(T("서버에 연결할 수 없어요","Сервер недоступен","Server unavailable"));
+  $("auErr").textContent="…";$("auGo").disabled=true;
+  const r=authMode==="signup"?await sbc().auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await sbc().auth.signInWithPassword({email,password:pw});
+  $("auGo").disabled=false;
+  if(r.error){const m=String(r.error.message||"");
+    return err(/confirm/i.test(m)?T("메일함의 인증 링크를 먼저 눌러 주세요","Сначала подтвердите email по ссылке в письме","Please confirm your email first")
+      :/registered|exists/i.test(m)?T("이미 가입된 이메일이에요. 로그인해 주세요","Этот email уже зарегистрирован — войдите","Email already registered — log in")
+      :authMode==="signup"?T("가입하지 못했어요: ","Ошибка регистрации: ","Sign-up failed: ")+m:T("이메일 또는 비밀번호가 맞지 않아요","Неверный email или пароль","Wrong email or password"))}
+  if(!r.data.session){authMode="login";ls.set("gar-authmode","login");stErr=T("메일함의 인증 링크를 누른 뒤 로그인해 주세요","Подтвердите email по ссылке в письме и войдите","Confirm your email via the link, then log in");renderStart("auth");return}
+  if(REMEMBER)ls.set("gar-email",email);else ls.del("gar-email");
+  stErr="";ls.set("gar-authmode","login");cloudGarages(r.data.user)}
+async function openGarage(user,g){SESS={mode:"cloud",garageId:g.id,garageName:g.name,me:user.id,email:user.email};ls.set("gar-lastg",g.id);saveSess();openStore();await refresh();
+  if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");SESS.me="";openDrv(user.id,k=>enter(k));return}
+  enter(user.id)}
+async function cloudGarages(user,showList){
+  const{data}=await sbc().rpc("my_garages");const gs=data||[];
+  if(!showList&&gs.length===1)return openGarage(user,gs[0]);
+  const last=gs.find(g=>g.id===ls.get("gar-lastg",""));if(!showList&&last)return openGarage(user,last);
+  renderStart("garages");const p=$("authp");
+  p.innerHTML='<div class="h">'+T("내 차고","Мои гаражи","My garages")+' <span class="en">GARAGES</span></div>'+
+   gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>👥 '+g.members+'</small></span></button>').join("")+
+   '<div class="f" style="margin-top:10px"><label>'+T("새 차고 만들기","Создать гараж","Create a garage")+'</label><div class="row2"><input id="gNew" placeholder="'+T("예: 우리집 차고","напр.: Семейный гараж","e.g. Family garage")+'" maxlength="24"><button class="go sm" data-gact="new">＋</button></div></div>'+
+   '<div class="f"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><div class="row2"><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"><button class="go sm" data-gact="join">→</button></div></div><div class="err" id="gErr"></div>';
+  p.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
+    if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
+    if(b.dataset.gact==="new"){const r=await sbc().rpc("create_garage",{p_name:$("gNew").value.trim()||T("우리 차고","Наш гараж","Our garage")});if(r.error){$("gErr").textContent="Error";return}g=r.data}
+    if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent=T("코드를 확인해 주세요","Проверьте код","Check the code");return}g=r.data}
+    if(!g)return;p.onclick=null;openGarage(user,g)};
+}
+$("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-pickdrv],[data-slang],[data-am]");if(!b)return;
+  if(b.dataset.slang){setLang(b.dataset.slang);renderStart(b.dataset.step==="intro"?"auth":b.dataset.step);return}
+  if(b.dataset.am){authMode=b.dataset.am;ls.set("gar-authmode",authMode);stErr="";renderStart("auth");return}
+  if(b.dataset.st){stErr="";clearTimeout(introT);if(b.dataset.st==="demo"){SESS={mode:"demo",me:"",garageName:T("체험 차고","Демо-гараж","Demo garage")};saveSess();openStore();refresh().then(()=>renderStart("driver"));return}renderStart(b.dataset.st);return}
   if(b.dataset.pickdrv){const k=b.dataset.pickdrv;
     if(k==="new"||(drvOf(k)||{}).virtual){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv(k==="new"?"d"+uid():k,key=>enter(key));return}
     enter(k)}
 });
+$("start").addEventListener("click",e=>{if(!$("start").classList.contains("up")&&!e.target.closest("[data-slang]")){clearTimeout(introT);renderStart("auth")}});
 function enter(key){SESS.me=key;saveSess();hideStart();V.drv=null;render();if(!cars().length)setTimeout(()=>openCar(null),300)}
-async function cloudGarages(user){
-  const{data}=await sbc().rpc("my_garages");const gs=data||[];const s=$("startIn");
-  s.innerHTML='<div class="big-logo">RED<i>LINE</i></div><div class="panel"><div class="h">'+T("내 차고","Мои гаражи","My garages")+' <span class="en">GARAGES</span></div>'+
-   gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>👥 '+g.members+'</small></span></button>').join("")+
-   '<div class="f" style="margin-top:14px"><label>'+T("새 차고 만들기","Создать гараж","Create a garage")+'</label><input id="gNew" placeholder="'+T("예: 우리집 차고","напр.: Семейный гараж","e.g. Family garage")+'" maxlength="24"></div><div class="btns" style="margin-top:4px"><button class="go" data-gact="new">＋ '+T("만들기","Создать","Create")+'</button></div>'+
-   '<div class="f" style="margin-top:14px"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"></div><div class="btns" style="margin-top:4px"><button data-gact="join">'+T("참여하기","Войти","Join")+'</button></div><div class="err" id="gErr"></div></div>';
-  s.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
-    if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
-    if(b.dataset.gact==="new"){const r=await sbc().rpc("create_garage",{p_name:$("gNew").value.trim()||T("우리 차고","Наш гараж","Our garage")});if(r.error){$("gErr").textContent="Error";return}g=r.data}
-    if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent=T("코드를 확인해 주세요","Проверьте код","Check the code");return}g=r.data}
-    if(!g)return;s.onclick=null;SESS={mode:"cloud",garageId:g.id,garageName:g.name,me:user.id,email:user.email};saveSess();openStore();await refresh();
-    if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv(user.id,k=>enter(k));return}
-    enter(user.id)};
-}
 
 /* ---------- demo data ---------- */
 function seedDemo(){const now=Date.now(),R=[];let n=0;const rec=(type,car,date,by,data,id)=>R.push({id:id||"d"+(n++),type,car,date,by,data,createdAt:now-1e6+n,updatedAt:now});
@@ -619,7 +649,7 @@ let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n
 (async function boot(){
   document.documentElement.lang=LANG;buildModals();
   if(!SESS){showStart();return}
-  if(SESS.mode==="cloud"){if(!cloudOn()){SESS=null;showStart();return}const{data}=await sbc().auth.getSession();if(!data.session){SESS=null;ls.del("gar-sess");showStart("cloud");return}}
+  if(SESS.mode==="cloud"){if(!cloudOn()){SESS=null;showStart("auth");return}const{data}=await sbc().auth.getSession();if(!data.session){SESS=null;clearSess();showStart("auth");return}}
   openStore();
   if(!SESS.me){await refresh();showStart("driver");return}
   hideStart();render();refresh();
