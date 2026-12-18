@@ -329,3 +329,4 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 .holo .np small{font-size:11.5px;color:var(--sub)}
 .phbox .pv{font-family:var(--hud);font-size:9px;letter-spacing:1.5px;color:var(--sub)}
 .holo .np b{white-space:nowrap;font-size:clamp(18px,5.6vw,26px);letter-spacing:4px}.holo .np small{white-space:nowrap}
+#pitT .pcar{display:block;font-size:12px;font-weight:700;color:var(--c);margin-top:2px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}#pitT{min-width:0;line-height:1.1}

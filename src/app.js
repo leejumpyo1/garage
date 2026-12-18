@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.6.3"
+  VERSION: "1.6.4"
 };
 
 /* ---------- utils ---------- */
@@ -365,7 +365,7 @@ function buildModals(){
   const btns=(del)=>'<div class="btns">'+(del?'<button type="button" class="del" id="'+del+'">'+T("삭제","Удалить","Delete")+'</button>':"")+'<button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div>';
   $("modals").innerHTML=
   '<div class="back" id="pitM"><form novalidate class="modal" id="pitF" autocomplete="off"><div class="mh"><h3 id="pitT"></h3><div class="seg" id="pitKind" style="flex:0 0 11rem"><button type="button" data-k="fuel" class="on"></button><button type="button" data-k="service">'+T("정비","Сервис","Service")+'</button></div><button type="button" class="ibtn x" data-close aria-label="close">✕</button></div>'+
-   '<div class="f"><div class="pick" id="pitCar"></div></div><div id="pitSvc" class="f hide"><label>'+T("항목","Что сделали","Item")+'</label><div class="pick" id="pitCats"></div></div>'+
+   '<div id="pitCar" class="hide"></div><div id="pitSvc" class="f hide"><label>'+T("항목","Что сделали","Item")+'</label><div class="pick" id="pitCats"></div></div>'+
    '<div class="r2"><div class="f"><label for="pAmt">'+T("금액 (원)","Сумма (₩)","Amount (₩)")+'</label><input id="pAmt" class="bigin" inputmode="numeric" placeholder="0"></div><div class="f" id="pLitW"><label for="pLit" id="pLitL"></label><input id="pLit" class="bigin" inputmode="numeric" placeholder="1 785"></div></div>'+
    '<div class="r2"><div class="f"><label for="pOdo">'+T("주행거리 km (선택)","Пробег, км (необяз.)","Odometer km (optional)")+'</label><input id="pOdo" inputmode="numeric"></div><div class="f"><label for="pDate">'+T("날짜","Дата","Date")+'</label><input id="pDate" type="date"></div></div>'+
    '<div class="f"><label for="pMemo">'+T("메모 (선택)","Заметка (необяз.)","Note (optional)")+'</label><input id="pMemo" maxlength="60" placeholder="'+T("예: 셀프주유, 타이어 4개","напр.: самообслуживание, 4 шины","e.g. self-service, 4 tires")+'"></div>'+btns("pDel")+'</form></div>'+
@@ -421,11 +421,11 @@ let C={key:null,body:"sedan",color:COLORS[0],fuel:"휘발유",owner:"",arm:false
 let D={key:null,av:"😎",lic:"",car:""};
 let cycCar=null;
 function pitKind(k){P.kind=k;[...$("pitKind").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("pitSvc").classList.toggle("hide",k!=="service");$("pLitW").style.visibility=k==="fuel"?"":"hidden";
-  const ev=isEV(P.car);$("pitKind").children[0].textContent=fuelWord(P.car);$("pitT").textContent=k==="fuel"?(ev?"⚡ ":"⛽ ")+fuelWord(P.car):"🔧 "+T("정비","Сервис","Service");$("pLitL").textContent=ev?T("","Цена за кВт·ч (₩)","Price per kWh (₩)"):T("","Цена за литр (₩)","Price per liter (₩)")}
-function pitCar(c){P.car=c;$("pitCar").innerHTML=cars().map(x=>'<button type="button" data-pc="'+esc(x.key)+'" class="'+(x.key===c?"on":"")+'">'+esc(x.name)+'</button>').join("");const lp=logs(c).filter(x=>x.kind==="fuel"&&(x.ppl||x.liters)).pop();$("pLit").placeholder=lp?num(lp.ppl||Math.round(lp.amount/lp.liters)):"1 785";const o=odoNow(c);$("pOdo").placeholder=o?T("마지막 ","Было ","Last ")+num(o.odo):"85,000";pitKind(P.kind)}
+  const ev=isEV(P.car);$("pitKind").children[0].textContent=fuelWord(P.car);$("pitT").innerHTML=(k==="fuel"?(ev?"⚡ ":"⛽ ")+fuelWord(P.car):"🔧 "+T("정비","Сервис","Service"))+'<small class="pcar">'+esc((carOf(P.car)||{}).name||"")+'</small>';$("pLitL").textContent=ev?T("","Цена за кВт·ч (₩)","Price per kWh (₩)"):T("","Цена за литр (₩)","Price per liter (₩)")}
+function pitCar(c){P.car=c;const lp=logs(c).filter(x=>x.kind==="fuel"&&(x.ppl||x.liters)).pop();$("pLit").placeholder=lp?num(lp.ppl||Math.round(lp.amount/lp.liters)):"1 785";const o=odoNow(c);$("pOdo").placeholder=o?T("마지막 ","Было ","Last ")+num(o.odo):"85,000";pitKind(P.kind)}
 function pitCats(){$("pitCats").innerHTML=SVC.map(([e,n])=>'<button type="button" data-pk="'+n+'" class="'+(n===P.cat?"on":"")+'">'+e+" "+catN(n)+'</button>').join("")}
 function openPit(id,kind,cat,car){const r=id?RECS.get(id):null,x=r?lg(r):null;P.id=r?r.id:null;P.cat=x&&x.cat?x.cat:(cat||"엔진오일");P.kind=x?x.kind:(kind||"fuel");
-  pitCar(x?x.car:(car||(V.car&&V.car!=="all"?V.car:curCar())));pitCats();
+  pitCar(x?x.car:(car||curCar()));pitCats();
   $("pAmt").value=x&&x.amount?num(x.amount):"";$("pLit").value=x&&x.kind==="fuel"?(x.ppl?num(x.ppl):(x.liters&&x.amount?num(Math.round(x.amount/x.liters)):"")):"";$("pOdo").value=x&&x.odo?num(x.odo):"";$("pMemo").value=x?x.memo||"":"";$("pDate").value=x?x.date:today();
   P.arm=false;$("pDel").className="del"+(r?"":" hide");$("pDel").textContent=T("삭제","Удалить","Delete");$("pitM").classList.add("show")}
 function fx(t,s,x,big,cls){const f=$("fx");f.innerHTML='<div class="ring"></div><div class="t '+(cls||"")+'">'+t+'</div><div class="s">'+esc(s)+'</div><div class="x">'+esc(x)+'</div>';f.classList.add("show");buzz(big?[30,60,30,60,90]:[20,40,20]);clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove("show"),1700)}
