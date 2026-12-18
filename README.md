@@ -1,6 +1,6 @@
-# GARAGE · 우리 차 관리
+# REDLINE · Car care, game on (우리 차 관리)
 
-게임(NFS/GTA) 스타일 자동차 관리 웹 앱. 하나의 앱, 고객(차고)마다 따로 분리된 데이터베이스.
+게임(NFS/GTA) 스타일 자동차 관리 웹 앱. 언어: 한국어 / Русский / English (자동 감지 + 설정에서 변경). 하나의 앱, 고객(차고)마다 따로 분리된 데이터베이스.
 
 ## 구조
 - `index.html` — 앱 전체 (GitHub Pages, PWA)
@@ -30,3 +30,11 @@
 - 정비 수배 레벨(★): 긴급 미션 ×2 + 곧 할 미션
 - XP: 주유 10, 정비 25, 소모품 미션 +15, 주행거리 입력 +5 → 레벨·랭크 (ROOKIE → STREET → RACER → PRO → LEGEND)
 - 업적 9개, MISSION PASSED / LEVEL UP 연출
+
+## 차량 사진 (v1.1)
+- ☁️ 계정: Supabase Storage 버킷 `car-photos` (비공개, 경로 `<garage_id>/<차>-<ts>.jpg`, 차고 멤버만 접근), 1280px JPEG
+- 📗 시트 / 🎮 체험: 휴대폰에만 저장 (720px JPEG, localStorage) — 시트 셀 용량 제한 때문
+- 사진이 없으면 차종(세단·SUV·해치백·경차·밴·트럭) + 색상 일러스트
+
+## 소스
+`src/` 의 파일을 합쳐서 `index.html` 생성 (style + extra.css + body.html + app.js).

@@ -1,6 +1,6 @@
 {
-  "name": "GARAGE · 우리 차 관리",
-  "short_name": "GARAGE",
+  "name": "REDLINE · Car care, game on",
+  "short_name": "REDLINE",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a0612",

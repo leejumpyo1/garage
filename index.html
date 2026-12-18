@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#0a0612">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>GARAGE · 우리 차 관리</title>
+<meta name="apple-mobile-web-app-title" content="REDLINE">
+<title>REDLINE · Car care, game on</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&family=Russo+One&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0612;--bg2:#140a24;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--pink:#ff2e88;--orange:#ff8a3d;--teal:#19e6d4;--yellow:#ffd23f;--red:#ff3b4e;--green:#3dff9a;--txt:#f6efff;--sub:#a99bc4;
 --disp:"Bebas Neue","Black Han Sans",sans-serif;--kr:"Black Han Sans","Noto Sans KR",sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
@@ -49,8 +50,9 @@ input,select,textarea{font:inherit;color:var(--txt)}
 .hero .palm{position:absolute;bottom:76px;font-size:44px;filter:brightness(0) drop-shadow(0 0 0 #000);opacity:.85}
 .hero .car{position:absolute;left:4%;right:4%;bottom:14px}
 .hero .car svg{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
-.hero .ttl{position:absolute;left:16px;top:14px;right:16px}
-.hero .ttl b{display:block;font-family:var(--kr);font-size:34px;line-height:1.05;font-style:italic;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(255,46,136,.6)}
+.hero .ttl{position:absolute;left:16px;top:14px;right:16px;z-index:1}
+.hero .ttl small{display:block;padding-right:130px}
+.hero .ttl b{display:block;font-family:var(--kr);font-size:clamp(24px,8vw,34px);margin-top:28px;line-height:1.05;font-style:italic;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 22px rgba(255,46,136,.6)}
 .hero .ttl small{font-size:12px;color:#ffd9ec;font-weight:700;letter-spacing:.5px}
 .hero .odo{position:absolute;right:14px;top:16px;text-align:right}
 .odo .dg{font-family:var(--disp);font-size:28px;letter-spacing:2px;color:var(--teal);text-shadow:0 0 12px rgba(25,230,212,.7);line-height:1}
@@ -62,7 +64,7 @@ input,select,textarea{font:inherit;color:var(--txt)}
 .h{display:flex;align-items:center;gap:8px;font-family:var(--kr);font-size:17px;margin-bottom:10px}
 .h .en{font-family:var(--disp);font-size:13px;letter-spacing:2px;color:var(--pink);font-style:italic}
 .h .sp{flex:1}
-.h .mini{font-family:"Noto Sans KR";font-size:12px;font-weight:700;color:var(--teal);padding:5px 10px;border-radius:99px;background:rgba(25,230,212,.1)}
+.h .mini{font-family:"Noto Sans KR",sans-serif;font-size:12px;font-weight:700;color:var(--teal);padding:5px 10px;border-radius:99px;background:rgba(25,230,212,.1)}
 
 /* stat bars */
 .sb{display:grid;grid-template-columns:76px 1fr 78px;align-items:center;gap:10px;margin:9px 0}
@@ -98,7 +100,7 @@ input,select,textarea{font:inherit;color:var(--txt)}
 .mis .m b{font-size:15px;display:block}
 .mis .m small{font-size:12px;color:var(--sub)}
 .mis .st{text-align:right;font-family:var(--disp);letter-spacing:1.5px;font-size:16px;font-style:italic;line-height:1.1}
-.mis .st small{display:block;font-family:"Noto Sans KR";font-style:normal;letter-spacing:0;font-size:11px;color:var(--sub);font-weight:700}
+.mis .st small{display:block;font-family:"Noto Sans KR",sans-serif;font-style:normal;letter-spacing:0;font-size:11px;color:var(--sub);font-weight:700}
 .mis .pb{position:absolute;left:50px;right:12px;bottom:6px;height:3px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
 .mis .pb i{display:block;height:100%;background:var(--green)}
 .mis.due{border-left-color:var(--red);background:linear-gradient(90deg,rgba(255,59,78,.16),rgba(0,0,0,.22))}.mis.due .st{color:var(--red)}.mis.due .pb i{background:var(--red)}
@@ -228,16 +230,40 @@ input[type=date]{min-height:46px;color-scheme:dark}
 .fx .s{font-family:var(--kr);font-size:20px;margin-top:12px;animation:pop .5s .15s both}
 .fx .x{font-family:var(--disp);font-size:30px;color:var(--teal);letter-spacing:3px;margin-top:6px;animation:pop .5s .3s both}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+
+/* --- REDLINE additions --- */
+.logo{background:linear-gradient(90deg,#fff 0%,#ff5470 35%,var(--red) 70%);-webkit-background-clip:text;background-clip:text}
+.big-logo{background:linear-gradient(180deg,#fff 0%,#ffd1d8 28%,#ff4d6d 55%,#d4002a 100%);-webkit-background-clip:text;background-clip:text}
+.tacho{display:block;margin:6px auto 0;width:170px}
+.langs{display:flex;justify-content:center;gap:6px;margin-bottom:22px}
+.langs button{padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-weight:900;font-size:13px;letter-spacing:1px}
+.langs button.on{background:#fff;color:#1a0b2e}
+.hero.ph{background:#000}
+.hero.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.15) contrast(1.05)}
+.hero.ph .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,18,.75) 0%,rgba(10,6,18,0) 32%,rgba(10,6,18,0) 58%,rgba(10,6,18,.9) 100%),linear-gradient(90deg,rgba(255,46,136,.22),rgba(25,230,212,.12));mix-blend-mode:normal}
+.hero.ph .scan{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.hero.ph .frame{position:absolute;inset:8px;border:1px solid rgba(255,255,255,.18);border-radius:16px;pointer-events:none}
+.hero.ph .frame::before,.hero.ph .frame::after{content:"";position:absolute;width:22px;height:22px;border:3px solid var(--yellow)}
+.hero.ph .frame::before{left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.hero.ph .frame::after{right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.cam{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:12px;background:rgba(10,6,18,.65);border:1px solid rgba(255,255,255,.25);font-size:18px;display:grid;place-items:center;backdrop-filter:blur(6px);z-index:2}
+.hero.ph .plate{bottom:14px}
+.phbox{display:flex;align-items:center;gap:10px}
+.phbox .pv{width:96px;height:64px;border-radius:12px;background:rgba(0,0,0,.35) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.phbox button{padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:13px}
+.mini2{font-size:12px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:99px;background:rgba(25,230,212,.1)}
+
+html[lang=ru] .h,html[lang=ru] .dn b,html[lang=ru] .hero .ttl b,html[lang=ru] .sk,html[lang=ru] .mh h3,html[lang=ru] .tag,html[lang=ru] .nav b,html[lang=ru] .dsel b,html[lang=ru] .fx .s,
+html[lang=en] .h,html[lang=en] .dn b,html[lang=en] .hero .ttl b,html[lang=en] .sk,html[lang=en] .mh h3,html[lang=en] .tag,html[lang=en] .nav b,html[lang=en] .dsel b,html[lang=en] .fx .s{font-family:"Russo One","Black Han Sans",sans-serif}
 </style>
 </head>
 <body>
-
 <div class="wrap" id="app">
   <div class="top">
-    <div class="logo">GARAGE</div>
+    <div class="logo">REDLINE</div>
     <div class="gname" id="gName"></div>
     <span class="net" id="net" hidden></span>
-    <button class="ibtn" id="menuBtn" aria-label="설정">⚙️</button>
+    <button class="ibtn" id="menuBtn" aria-label="Settings">⚙️</button>
   </div>
   <div id="view"></div>
 </div>
@@ -246,123 +272,81 @@ input[type=date]{min-height:46px;color-scheme:dark}
   <div class="in">
     <button class="tab" data-tab="garage"><span class="i">🏎️</span><span class="n">GARAGE</span></button>
     <button class="tab" data-tab="missions"><span class="i">🎯</span><span class="n">MISSION</span></button>
-    <button class="pit" id="pitBtn" aria-label="기록 추가"><span>＋</span></button>
+    <button class="pit" id="pitBtn" aria-label="+"><span>＋</span></button>
     <button class="tab" data-tab="stats"><span class="i">📊</span><span class="n">STATS</span></button>
     <button class="tab" data-tab="driver"><span class="i">🪪</span><span class="n">DRIVER</span></button>
   </div>
 </nav>
 
-<!-- START -->
 <div class="start" id="start"><div class="floor"></div><div class="in" id="startIn"></div></div>
-
-<!-- PIT STOP -->
-<div class="back" id="pitM"><form class="modal" id="pitF" autocomplete="off">
-  <div class="mh"><h3 id="pitT">⛽ 주유</h3><div class="seg" id="pitKind" style="flex:0 0 10rem"><button type="button" data-k="fuel" class="on">주유</button><button type="button" data-k="service">정비</button></div></div>
-  <div class="f"><div class="pick" id="pitCar"></div></div>
-  <div id="pitSvc" class="f hide"><label>항목</label><div class="pick" id="pitCats"></div></div>
-  <div class="r2"><div class="f"><label for="pAmt">금액 (원)</label><input id="pAmt" class="big" inputmode="numeric" placeholder="0"></div>
-    <div class="f" id="pLitW"><label for="pLit" id="pLitL">리터 (선택)</label><input id="pLit" inputmode="decimal" placeholder="예: 35.2"></div></div>
-  <div class="r2"><div class="f"><label for="pOdo">주행거리 km (선택)</label><input id="pOdo" inputmode="numeric"></div>
-    <div class="f"><label for="pDate">날짜</label><input id="pDate" type="date"></div></div>
-  <div class="f"><label for="pMemo">메모 (선택)</label><input id="pMemo" maxlength="60" placeholder="예: 셀프주유, 타이어 4개"></div>
-  <div class="btns"><button type="button" class="del" id="pDel">삭제</button><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
-</form></div>
-
-<!-- CAR -->
-<div class="back" id="carM"><form class="modal" id="carF" autocomplete="off">
-  <div class="mh"><h3 id="carT">🔧 차량 튜닝</h3></div>
-  <div class="r2"><div class="f"><label for="cName">별명 / 이름</label><input id="cName" maxlength="20" placeholder="예: 쏘나타, 우리 레이"></div>
-    <div class="f"><label for="cModel">모델</label><input id="cModel" maxlength="30" placeholder="예: 기아 레이"></div></div>
-  <div class="r2"><div class="f"><label for="cYear">연식</label><input id="cYear" inputmode="numeric" maxlength="4" placeholder="2020"></div>
-    <div class="f"><label for="cPlate">번호판</label><input id="cPlate" maxlength="14" placeholder="12가 3456"></div></div>
-  <div class="f"><label>차종</label><div class="pick" id="cBody"></div></div>
-  <div class="f"><label>색상</label><div class="pick" id="cColor"></div></div>
-  <div class="f"><label>연료</label><div class="pick" id="cFuel"></div></div>
-  <div class="f"><label>주 운전자</label><div class="pick" id="cOwner"></div></div>
-  <div class="r2"><div class="f"><label for="cIns">보험 만기일</label><input id="cIns" type="date"></div>
-    <div class="f"><label for="cInsp">정기검사 기한</label><input id="cInsp" type="date"></div></div>
-  <div class="r2"><div class="f"><label for="cTire">타이어 규격</label><input id="cTire" maxlength="24" placeholder="215/55R17"></div>
-    <div class="f"><label for="cOil">엔진오일 규격</label><input id="cOil" maxlength="24" placeholder="5W-30"></div></div>
-  <div class="f"><label for="cMemo">메모</label><input id="cMemo" maxlength="80" placeholder="보험사, 정비소 연락처 등"></div>
-  <div class="btns"><button type="button" class="del" id="cDel">삭제</button><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
-</form></div>
-
-<!-- DRIVER -->
-<div class="back" id="drvM"><form class="modal" id="drvF" autocomplete="off">
-  <div class="mh"><h3>🪪 드라이버 프로필</h3></div>
-  <div class="f"><label>아바타</label><div class="pick" id="dAv"></div></div>
-  <div class="r2"><div class="f"><label for="dName">이름</label><input id="dName" maxlength="16" placeholder="이름"></div>
-    <div class="f"><label for="dNick">닉네임</label><input id="dNick" maxlength="20" placeholder="예: 새벽의 질주자"></div></div>
-  <div class="f"><label>면허 종류</label><div class="pick" id="dLic"></div></div>
-  <div class="r2"><div class="f"><label for="dLicD">면허 취득일</label><input id="dLicD" type="date"></div>
-    <div class="f"><label for="dRen">갱신·적성검사 기한</label><input id="dRen" type="date"></div></div>
-  <div class="f"><label>주 차량</label><div class="pick" id="dCar"></div></div>
-  <div class="f"><label for="dMotto">한마디</label><input id="dMotto" maxlength="40" placeholder="예: 안전운전이 최고의 튜닝"></div>
-  <div class="btns"><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
-</form></div>
-
-<!-- CYCLES -->
-<div class="back" id="cycM"><form class="modal" id="cycF" autocomplete="off">
-  <div class="mh"><h3 id="cycT">⚙ 교체 주기</h3></div>
-  <div class="note" style="margin:-4px 0 8px">둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함</div>
-  <div id="cycL"></div>
-  <div class="btns"><button type="button" id="cycReset">기본값</button><button type="button" data-close>취소</button><button type="submit" class="go">저장</button></div>
-</form></div>
-
-<!-- MENU -->
-<div class="back" id="menuM"><div class="modal menu">
-  <div class="mh"><h3>⚙️ 설정</h3><button class="ibtn" data-close>✕</button></div>
-  <div id="menuBody"></div>
-</div></div>
-
+<div id="modals"></div>
+<input type="file" id="phFile" accept="image/*" hidden>
 <div class="fx" id="fx"></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* =====================================================================
-   GARAGE · 우리 차 관리 — 하나의 앱, 차고(고객)마다 다른 데이터베이스
-   모드:  cloud  = Supabase (계정 · 차고별 데이터 분리 · 초대 코드)
-          sheets = 고객 자신의 Google 시트 + Apps Script (우리 달력과 호환)
-          demo   = 체험 모드 (휴대폰에만 저장)
+   REDLINE — 게임 스타일 자동차 관리. 하나의 앱, 차고(고객)마다 다른 DB
+   모드: cloud = Supabase (계정·초대 코드), sheets = 고객 본인 Google 시트, demo = 체험
+   언어: 한국어 / Русский / English
    ===================================================================== */
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
-  SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37",  // 공개용 키 (RLS로 차고별 보호)
+  SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
+  VERSION: "1.1"
 };
 
 /* ---------- utils ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const jp=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
 const pad=n=>String(n).padStart(2,"0");
 const dsOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>dsOf(new Date());
 const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,(b||1)-1,c||1)};
 const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
-const num=n=>Math.round(n).toLocaleString("ko-KR");
-const won=n=>num(n)+"원";
-const mshort=n=>n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,"")+"억":n>=1e4?String(Math.round(n/1e3)/10).replace(/\.0$/,"")+"만":num(n);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const numOf=el=>Number(String(el.value).replace(/[^\d.]/g,""))||0;
-const fmtIn=el=>{const v=String(el.value).replace(/[^\d]/g,"");el.value=v?Number(v).toLocaleString("ko-KR"):""};
-const sdate=d=>String(d).slice(2).replace(/-/g,".");
-const DOW=["일","월","화","수","목","금","토"];
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900)}
 function addMo(d,n){const x=parse(d),day=x.getDate(),r=new Date(x.getFullYear(),x.getMonth()+n,1);r.setDate(Math.min(day,new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return dsOf(r)}
 function shade(hex,p){let h=String(hex||"#888").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);let r=n>>16,g=n>>8&255,b=n&255;const t=p<0?0:255,a=Math.abs(p);r=Math.round((t-r)*a+r);g=Math.round((t-g)*a+g);b=Math.round((t-b)*a+b);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900)}
 
-/* ---------- constants ---------- */
+/* ---------- language ---------- */
+const navL=(navigator.language||"").slice(0,2);
+let LANG=ls.get("gar-lang","")||(navL==="ko"?"ko":navL==="ru"?"ru":"en");
+const T=(k,r,e)=>LANG==="ru"?r:LANG==="en"?e:k;
+const loc=()=>T("ko-KR","ru-RU","en-US");
+const num=n=>Math.round(n).toLocaleString(loc());
+const won=n=>LANG==="ko"?num(n)+"원":"₩"+num(n);
+const mshort=n=>LANG==="ko"?(n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,"")+"억":n>=1e4?String(Math.round(n/1e3)/10).replace(/\.0$/,"")+"만":num(n))
+  :(n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?Math.round(n/1e3)+"K":num(n));
+const fmtIn=el=>{const v=String(el.value).replace(/[^\d]/g,"");el.value=v?Number(v).toLocaleString(loc()):""};
+const sdate=d=>String(d).slice(2).replace(/-/g,".");
+const DOW=()=>T(["일","월","화","수","목","금","토"],["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],["S","M","T","W","T","F","S"]);
+const MON_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MON_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monTitle=(y,m)=>T(y+"년 "+(m+1)+"월",MON_RU[m]+" "+y,MON_EN[m]+" "+y);
+const dayTitle=d=>T((d.getMonth()+1)+"월 "+d.getDate()+"일",d.getDate()+"."+pad(d.getMonth()+1),MON_EN[d.getMonth()]+" "+d.getDate());
+const durTxt=n=>{n=Math.abs(n);return n>=60?Math.round(n/30.4)+T("개월"," мес"," mo"):n+T("일"," дн"," d")};
+
+/* ---------- constants (데이터에는 한국어 키로 저장, 화면에서만 번역) ---------- */
 const SVC=[["🛢️","엔진오일"],["🛞","타이어"],["🛑","브레이크"],["🔋","배터리"],["🧽","세차"],["🪟","와이퍼"],["🌬️","에어컨필터"],["📋","정기검사"],["🛡️","보험·세금"],["🅿️","주차·통행료"],["🔧","수리"],["📦","기타"]];
+const CATN={"엔진오일":["Моторное масло","Engine oil"],"타이어":["Шины","Tires"],"브레이크":["Тормоза","Brakes"],"배터리":["Аккумулятор","Battery"],"세차":["Мойка","Car wash"],"와이퍼":["Дворники","Wipers"],"에어컨필터":["Салонный фильтр","Cabin filter"],"정기검사":["Техосмотр","Inspection"],"보험·세금":["Страховка·налог","Insurance·tax"],"주차·통행료":["Парковка·дороги","Parking·tolls"],"수리":["Ремонт","Repair"],"기타":["Другое","Other"]};
+const catN=c=>CATN[c]?T(c,CATN[c][0],CATN[c][1]):c;
 const EMO=Object.fromEntries(SVC.map(([e,n])=>[n,e]));
 const DEF={"엔진오일":[10000,12],"에어컨필터":[10000,12],"와이퍼":[0,12],"타이어":[50000,60],"브레이크":[40000,0],"배터리":[0,36],"정기검사":[0,24],"보험·세금":[0,12]};
 const TRACK=Object.keys(DEF);
-const BODIES=[["sedan","세단"],["suv","SUV"],["compact","경차·박스카"],["van","승합·밴"],["truck","트럭"]];
+const BODIES=()=>[["sedan",T("세단","Седан","Sedan")],["suv","SUV"],["hatch",T("해치백","Хэтчбек","Hatchback")],["compact",T("경차·박스카","Компакт","Compact")],["van",T("승합·밴","Минивэн","Van")],["truck",T("트럭","Грузовик","Truck")]];
 const COLORS=["#f4f5f7","#1d1f24","#9aa3ad","#d7263d","#ff8a3d","#ffd23f","#2ec4b6","#3a86ff","#7b2cbf","#7fd8be"];
 const FUELS=["휘발유","경유","LPG","하이브리드","전기"];
+const FUELN={"휘발유":["Бензин","Gasoline"],"경유":["Дизель","Diesel"],"LPG":["Газ (LPG)","LPG"],"하이브리드":["Гибрид","Hybrid"],"전기":["Электро","Electric"]};
+const fuelN=f=>FUELN[f]?T(f,FUELN[f][0],FUELN[f][1]):(f||"-");
 const LICS=["1종 대형","1종 보통","2종 보통","2종 오토","원동기"];
+const LICN={"1종 대형":["1 кл. большой","Class 1 Large"],"1종 보통":["1 кл. обычный","Class 1 Regular"],"2종 보통":["2 кл. обычный","Class 2 Regular"],"2종 오토":["2 кл. автомат","Class 2 Auto"],"원동기":["Мопед","Moped"]};
+const licN=l=>LICN[l]?T(l,LICN[l][0],LICN[l][1]):(l||"-");
 const AVS=["😎","🧑‍✈️","🦊","🐯","🐼","🐰","🦁","🐺","👩","🧔","👱‍♀️","🤖"];
 
 /* ---------- session ---------- */
@@ -378,7 +362,6 @@ const Demo={
   async save(r){const a=await this.load();const i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);demoMem=a;ls.set("gar-demo",JSON.stringify(a));return true},
   async del(id){const a=(await this.load()).filter(x=>x.id!==id);demoMem=a;ls.set("gar-demo",JSON.stringify(a));return true}
 };
-// Google 시트 (우리 달력 Code.gs와 같은 형식: car_log / car_cfg / car_info / car_driver)
 const ST={log:"car_log",cfg:"car_cfg",car:"car_info",driver:"car_driver"};
 function fromSheet(e){const t=String(e.type||"");const n=jp(e.note,{})||{};
   const b={id:String(e.id),car:String(e.place||""),date:String(e.date||""),by:String(e.by||e.who||""),createdAt:+e.createdAt||0,updatedAt:+e.updatedAt||0};
@@ -407,24 +390,24 @@ const Cloud={
 const BE=()=>SESS.mode==="cloud"?Cloud:SESS.mode==="sheets"?Sheets:Demo;
 
 /* ---------- store + offline queue ---------- */
-let RECS=new Map(),OUT=[],flushing=false,online=true,loadedOnce=false;
+let RECS=new Map(),OUT=[],flushing=false,online=true;
 function openStore(){RECS=new Map((jp(ls.get("gar-cache-"+sid()),[])).map(r=>[r.id,r]));OUT=jp(ls.get("gar-out-"+sid()),[])}
 const cache=()=>ls.set("gar-cache-"+sid(),JSON.stringify([...RECS.values()]));
 const saveOut=()=>ls.set("gar-out-"+sid(),JSON.stringify(OUT));
 const okey=o=>o.op==="save"?o.rec.id:o.id;
 async function refresh(){
-  try{const arr=await BE().load();const m=new Map(arr.map(r=>[r.id,r]));OUT.forEach(o=>{if(o.op==="save")m.set(o.rec.id,o.rec);else m.delete(o.id)});RECS=m;cache();online=true;loadedOnce=true}
+  try{const arr=await BE().load();const m=new Map(arr.map(r=>[r.id,r]));OUT.forEach(o=>{if(o.op==="save")m.set(o.rec.id,o.rec);else m.delete(o.id)});RECS=m;cache();online=true}
   catch(e){online=false}
   netTag();render();flush();
 }
-function put(rec,quiet){const now=Date.now();rec.updatedAt=now;if(!rec.createdAt)rec.createdAt=now;if(!rec.by)rec.by=SESS.me||"";RECS.set(rec.id,rec);queue({op:"save",rec},quiet)}
+function put(rec){const now=Date.now();rec.updatedAt=now;if(!rec.createdAt)rec.createdAt=now;if(!rec.by)rec.by=SESS.me||"";RECS.set(rec.id,rec);queue({op:"save",rec})}
 function remove(id){RECS.delete(id);queue({op:"del",id})}
-function queue(o,quiet){OUT=OUT.filter(x=>okey(x)!==okey(o));OUT.push(o);saveOut();cache();if(!quiet)render();flush()}
+function queue(o){OUT=OUT.filter(x=>okey(x)!==okey(o));OUT.push(o);saveOut();cache();render();flush()}
 async function flush(){if(flushing||!OUT.length)return;flushing=true;netTag();
   try{while(OUT.length){const o=OUT[0];const ok=o.op==="save"?await BE().save(o.rec):await BE().del(o.id);if(!ok)throw 0;OUT.shift();saveOut()}online=true}
   catch(e){online=false;setTimeout(flush,15000)}finally{flushing=false;netTag()}}
 function netTag(){const n=$("net");if(!SESS||SESS.mode==="demo"){n.hidden=!0;return}
-  if(OUT.length){n.hidden=!1;n.className="net off";n.textContent=(flushing?"⏳ ":"📱 ")+OUT.length}else if(!online){n.hidden=!1;n.className="net off";n.textContent="오프라인"}else n.hidden=!0}
+  if(OUT.length){n.hidden=!1;n.className="net off";n.textContent=(flushing?"⏳ ":"📱 ")+OUT.length}else if(!online){n.hidden=!1;n.className="net off";n.textContent=T("오프라인","Офлайн","Offline")}else n.hidden=!0}
 window.addEventListener("online",flush);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SESS&&SESS.me)refresh()});
 setInterval(()=>{if(!document.hidden&&SESS&&SESS.me&&SESS.mode!=="demo")refresh()},45000);
@@ -435,7 +418,6 @@ const ID_NAMES={sm5:"SM5",ray:"레이"};
 function cars(){
   const real=all("car").sort((a,b)=>a.createdAt-b.createdAt).map(r=>({key:r.car,rec:r,...r.data}));
   const keys=new Set(real.map(c=>c.key));
-  // 기록은 있는데 차량 정보가 없는 차 (예: 우리 달력에서 넘어온 기록)
   [...all("log"),...all("cfg")].forEach(r=>{if(r.car&&!keys.has(r.car)){keys.add(r.car);real.push({key:r.car,virtual:true,name:ID_NAMES[r.car]||r.car.toUpperCase(),body:r.car==="ray"?"compact":"sedan",color:r.car==="ray"?"#7fd8be":"#f4f5f7"})}});
   return real}
 const carOf=k=>cars().find(c=>c.key===k);
@@ -459,23 +441,22 @@ function status(car,cat){
   const r=Math.max(leftK!=null?used/ik:0,im?dayDiff(last.date,t)/(dayDiff(last.date,due)||1):0);
   return{cat,lv:r>=1?"due":r>=.85?"soon":"ok",r,last,leftK,leftD,ik,im}}
 function dateMissions(car){const c=carOf(car)||{},o=[];
-  [["insExp","🛡️","보험 갱신"],["inspDue","📋","정기검사"]].forEach(([k,e,n])=>{if(!c[k])return;const d=dayDiff(today(),c[k]);o.push({e,n,date:c[k],d,lv:d<0?"due":d<=30?"soon":"ok"})});return o}
-function missions(car){const ps=TRACK.map(c=>status(car,c)).filter(x=>x.lv!=="off");
-  const dm=dateMissions(car);
-  // 날짜가 입력된 항목은 날짜 미션이 우선
-  return{parts:ps.filter(p=>!(p.cat==="보험·세금"&&dm.some(x=>x.n==="보험 갱신"))&&!(p.cat==="정기검사"&&dm.some(x=>x.n==="정기검사"))),dates:dm}}
+  [["insExp","🛡️",T("보험 갱신","Продление страховки","Insurance renewal")],["inspDue","📋",T("정기검사","Техосмотр","Inspection")]].forEach(([k,e,n])=>{if(!c[k])return;const d=dayDiff(today(),c[k]);o.push({k,e,n,date:c[k],d,lv:d<0?"due":d<=30?"soon":"ok"})});return o}
+function missions(car){const ps=TRACK.map(c=>status(car,c)).filter(x=>x.lv!=="off"),dm=dateMissions(car);
+  return{parts:ps.filter(p=>!(p.cat==="보험·세금"&&dm.some(x=>x.k==="insExp"))&&!(p.cat==="정기검사"&&dm.some(x=>x.k==="inspDue"))),dates:dm}}
 function heat(car){const m=missions(car);const L=[...m.parts,...m.dates];return{due:L.filter(x=>x.lv==="due").length,soon:L.filter(x=>x.lv==="soon").length}}
 const wantedStars=h=>Math.min(5,h.due*2+h.soon);
 function condition(car){const ps=TRACK.map(c=>status(car,c)).filter(x=>x.r!=null);if(!ps.length)return null;return Math.round(ps.reduce((a,x)=>a+Math.max(0,1-Math.min(x.r,1.2)),0)/ps.length*100)}
 function kmIn(L,from,to){let km=0;[...new Set(L.map(x=>x.car))].forEach(c=>{const a=L.filter(x=>x.car===c&&x.odo),b=a.filter(x=>x.date<from).pop(),i=a.filter(x=>x.date>=from&&x.date<=to);if(!i.length)return;const hi=Math.max(...i.map(x=>x.odo)),lo=b?b.odo:Math.min(...i.map(x=>x.odo));km+=Math.max(0,hi-lo)});return km}
 const isEV=car=>(carOf(car)||{}).fuel==="전기";
+const fuelWord=car=>isEV(car)?T("충전","Зарядка","Charge"):T("주유","Заправка","Fuel");
 
 /* ---------- XP / level ---------- */
 function xpOf(dk){let xp=0;all("log").filter(r=>r.by===dk).forEach(r=>{const d=r.data||{};xp+=d.kind==="service"?25:10;if(d.kind==="service"&&TRACK.includes(d.cat))xp+=15;if(d.odo)xp+=5});return xp}
 const lvOf=xp=>Math.floor(Math.sqrt(xp/15))+1;
 const lvXp=l=>15*(l-1)*(l-1);
-const RANKS=[[10,"LEGEND","레전드"],[7,"PRO","프로"],[5,"RACER","레이서"],[3,"STREET","스트리트"],[1,"ROOKIE","루키"]];
-const rankOf=l=>RANKS.find(r=>l>=r[0]);
+const RANKS=()=>[[10,"LEGEND",T("레전드","Легенда","Legend")],[7,"PRO",T("프로","Профи","Pro")],[5,"RACER",T("레이서","Гонщик","Racer")],[3,"STREET",T("스트리트","Стритрейсер","Street")],[1,"ROOKIE",T("루키","Новичок","Rookie")]];
+const rankOf=l=>RANKS().find(r=>l>=r[0]);
 function achievements(dk){
   const L=all("log").filter(r=>r.by===dk).map(lg),F=L.filter(x=>x.kind==="fuel"),S=L.filter(x=>x.kind==="service");
   const months=new Set(L.map(x=>x.date.slice(0,7))).size;
@@ -483,111 +464,150 @@ function achievements(dk){
   const own=cars().filter(c=>c.owner===dk);
   const clean=own.length&&own.every(c=>heat(c.key).due===0&&TRACK.filter(t=>status(c.key,t).last).length>=3);
   const lv=lvOf(xpOf(dk));
-  return[["🏁","첫 출발","첫 기록",L.length>=1],["⛽","단골 주유소","주유 10회",F.length>=10],["🔧","첫 정비","정비 기록 1회",S.length>=1],
-    ["🛢️","오일 체인지","엔진오일 교체",S.some(x=>x.cat==="엔진오일")],["🧽","세차왕","세차 5회",S.filter(x=>x.cat==="세차").length>=5],["📏","1,000km","주행 기록 1천km",km>=1000],
-    ["📅","꾸준함","3개월 이상 기록",months>=3],["🛡️","완벽 관리","내 차 긴급 미션 0",!!clean],["⭐","레이서","레벨 5 달성",lv>=5]]}
+  return[["🏁",T("첫 출발","Старт","First start"),T("첫 기록","Первая запись","First record"),L.length>=1],
+    ["⛽",T("단골 주유소","Свой на заправке","Regular"),T("주유 10회","10 заправок","10 refuels"),F.length>=10],
+    ["🔧",T("첫 정비","Первое ТО","First service"),T("정비 1회","1 обслуживание","1 service"),S.length>=1],
+    ["🛢️",T("오일 체인지","Замена масла","Oil change"),T("엔진오일 교체","Сменить масло","Change engine oil"),S.some(x=>x.cat==="엔진오일")],
+    ["🧽",T("세차왕","Король мойки","Wash king"),T("세차 5회","5 моек","5 washes"),S.filter(x=>x.cat==="세차").length>=5],
+    ["📏","1,000km",T("주행 기록 1천km","Пробег 1000 км","1,000 km logged"),km>=1000],
+    ["📅",T("꾸준함","Постоянство","Consistency"),T("3개월 이상 기록","Записи 3+ месяца","3+ months of logs"),months>=3],
+    ["🛡️",T("완벽 관리","Идеальный уход","Perfect care"),T("내 차 긴급 미션 0","Нет срочных миссий","No urgent missions"),!!clean],
+    ["⭐",T("레이서","Гонщик","Racer"),T("레벨 5 달성","Уровень 5","Reach level 5"),lv>=5]]}
 
-/* ---------- car svg ---------- */
+/* ---------- car art (SVG) ---------- */
 const SHP={
-  sedan:{b:"M14,96 L14,82 Q16,72 34,70 L92,64 L126,42 Q138,34 158,34 L212,34 Q230,35 244,48 L262,64 L294,70 Q306,74 306,86 L306,96 Z",w:"M132,63 L148,43 L184,43 L184,63 Z M192,63 L192,43 L212,43 Q226,44 236,54 L244,63 Z",wh:[80,250],hl:[296,76],tl:[16,78],ln:"M40,80 L300,80"},
-  suv:{b:"M14,98 L14,74 Q16,64 32,62 L78,58 L102,30 Q108,22 124,22 L250,22 Q264,23 270,36 L284,58 Q302,62 304,78 L304,98 Z",w:"M108,58 L126,30 L180,30 L180,58 Z M188,58 L188,30 L250,30 Q258,31 262,40 L272,58 Z",wh:[82,248],hl:[294,70],tl:[16,72],ln:"M30,76 L300,76"},
-  compact:{b:"M30,98 L30,70 Q32,60 46,58 L66,56 L90,22 Q95,15 108,15 L258,15 Q272,15 275,30 L280,60 Q292,64 292,80 L292,98 Z",w:"M74,56 L96,24 L160,24 L160,56 Z M168,56 L168,24 L262,24 Q268,25 269,34 L272,56 Z",wh:[86,244],hl:[284,70],tl:[32,70],ln:"M36,74 L288,74"},
-  van:{b:"M18,98 L18,66 Q20,56 34,54 L56,52 L84,18 Q90,12 104,12 L290,12 Q302,12 303,26 L304,98 Z",w:"M64,52 L90,21 L150,21 L150,52 Z M158,52 L158,21 L222,21 L222,52 Z M230,52 L230,21 L294,21 L294,52 Z",wh:[80,252],hl:[22,68],tl:[298,40],ln:"M22,72 L302,72"},
-  truck:{b:"M14,98 L14,72 Q16,62 30,60 L60,56 L82,24 Q88,18 100,18 L150,18 Q160,18 162,28 L164,60 L306,60 L306,98 Z",w:"M88,54 L104,28 L150,28 L152,54 Z",wh:[78,258],hl:[18,70],tl:[302,70],ln:"M166,70 L306,70"}};
-function carSVG(body,color,id){const s=SHP[body]||SHP.sedan,c=color||"#f4f5f7",g="g"+(id||"x"),flip=body==="van"||body==="truck";
-  const wheel=x=>'<circle cx="'+x+'" cy="98" r="25" fill="#07040c"/><circle cx="'+x+'" cy="98" r="20" fill="#16121c" stroke="#2c2636" stroke-width="3"/><circle cx="'+x+'" cy="98" r="12" fill="url(#rim'+g+')"/>'+
-    [0,72,144,216,288].map(a=>'<line x1="'+x+'" y1="98" x2="'+(x+11*Math.cos(a*Math.PI/180))+'" y2="'+(98+11*Math.sin(a*Math.PI/180))+'" stroke="#1a1620" stroke-width="2.5"/>').join("")+'<circle cx="'+x+'" cy="98" r="3" fill="#ddd"/>';
+  sedan:{b:"M12,95 L12,83 Q13,74 30,71 L88,64 Q104,52 122,42 Q136,34 156,33 L208,33 Q228,34 244,47 L262,63 L292,69 Q307,73 308,86 L308,95 Z",
+    w:"M126,63 Q138,46 150,41 L182,41 L182,63 Z M190,63 L190,41 L208,41 Q224,42 234,52 L244,63 Z",doors:[186,124,246],hl:[298,74,12,5],tl:[14,77,9,6],mirror:[118,58],wh:[80,250]},
+  hatch:{b:"M18,96 L18,80 Q20,70 36,67 L84,61 Q100,48 118,38 Q130,31 150,30 L232,30 Q252,31 262,48 L270,62 L292,68 Q306,72 306,86 L306,96 Z",
+    w:"M122,61 Q134,44 148,38 L192,38 L192,61 Z M200,61 L200,38 L234,38 Q248,39 254,50 L260,61 Z",doors:[196,118,262],hl:[296,72,12,5],tl:[20,72,8,9],mirror:[114,56],wh:[82,248]},
+  suv:{b:"M12,98 L12,74 Q14,64 30,62 L76,57 L100,30 Q107,22 124,21 L252,21 Q266,22 272,36 L286,57 Q304,61 306,78 L306,98 Z",
+    w:"M106,57 L124,30 L180,30 L180,57 Z M188,57 L188,30 L250,30 Q258,31 263,40 L274,57 Z",doors:[184,100,276],hl:[296,68,12,6],tl:[14,70,8,10],mirror:[98,52],wh:[82,250]},
+  compact:{b:"M28,98 L28,70 Q30,60 44,58 L64,56 L88,22 Q94,15 108,15 L258,15 Q273,15 276,30 L281,60 Q293,64 293,80 L293,98 Z",
+    w:"M72,56 L95,24 L160,24 L160,56 Z M168,56 L168,24 L262,24 Q269,25 270,34 L273,56 Z",doors:[164,66,278],hl:[285,68,10,7],tl:[30,66,6,12],mirror:[66,52],wh:[86,244]},
+  van:{b:"M14,98 L14,66 Q16,56 30,54 L54,52 L82,18 Q88,11 104,11 L292,11 Q305,11 306,26 L306,98 Z",
+    w:"M62,52 L88,20 L150,20 L150,52 Z M158,52 L158,20 L222,20 L222,52 Z M230,52 L230,20 L297,20 L297,52 Z",doors:[154,56,226],hl:[16,66,10,6],tl:[300,40,6,16],mirror:[56,48],wh:[80,252],flip:true},
+  truck:{b:"M12,98 L12,72 Q14,62 28,60 L58,56 L80,24 Q86,17 100,17 L150,17 Q161,17 163,28 L165,60 L306,60 L306,98 Z",
+    w:"M86,54 L103,27 L150,27 L152,54 Z",doors:[156,58],hl:[14,70,10,6],tl:[300,68,6,12],mirror:[80,50],wh:[78,258],flip:true}};
+function carSVG(body,color,id){const s=SHP[body]||SHP.sedan,c=color||"#f4f5f7",g="g"+(id||"x");
+  const dark=shade(c,-.55),light=shade(c,.5);
+  const wheel=x=>{let sp="";for(let a=0;a<360;a+=36){const r=a*Math.PI/180;sp+='<line x1="'+(x+4*Math.cos(r))+'" y1="'+(98+4*Math.sin(r))+'" x2="'+(x+13.5*Math.cos(r+.15))+'" y2="'+(98+13.5*Math.sin(r+.15))+'" stroke="#2a2633" stroke-width="2"/>'}
+    return'<circle cx="'+x+'" cy="98" r="21" fill="#0d0a12"/><circle cx="'+x+'" cy="98" r="21" fill="none" stroke="#2b2733" stroke-width="2"/><circle cx="'+x+'" cy="98" r="15" fill="url(#rim'+g+')"/>'+sp+
+      '<circle cx="'+x+'" cy="98" r="15" fill="none" stroke="#c9c6d2" stroke-width="1.2"/><circle cx="'+x+'" cy="98" r="4" fill="#e8e6ee"/><circle cx="'+(x-6)+'" cy="91" r="2.2" fill="#fff" opacity=".35"/>'};
+  const arch=x=>'<circle cx="'+x+'" cy="98" r="25" fill="#07040b"/>';
+  let inner='<path d="'+s.b+'" fill="url(#bd'+g+')"/>'+
+   '<clipPath id="cp'+g+'"><path d="'+s.b+'"/></clipPath><g clip-path="url(#cp'+g+')">'+arch(s.wh[0])+arch(s.wh[1])+
+   '<rect x="0" y="0" width="320" height="128" fill="url(#hl'+g+')"/></g>'+
+   '<path d="'+s.b+'" fill="none" stroke="'+dark+'" stroke-width="1.4"/>'+
+   '<path d="'+s.w+'" fill="url(#gl'+g+')" stroke="#0c0812" stroke-width="1.6"/>'+
+   '<path d="'+s.w+'" fill="url(#rf'+g+')" opacity=".55"/>'+
+   s.doors.map((x,i)=>i===0?'<line x1="'+x+'" y1="'+(body==="truck"?28:body==="van"?20:40)+'" x2="'+x+'" y2="92" stroke="'+dark+'" stroke-width="1.2" opacity=".8"/>':'<line x1="'+x+'" y1="66" x2="'+x+'" y2="90" stroke="'+dark+'" stroke-width="1" opacity=".5"/>').join("")+
+   '<rect x="'+(s.doors[0]-22)+'" y="69" width="12" height="3" rx="1.5" fill="'+dark+'"/>'+(body!=="truck"?'<rect x="'+(s.doors[0]+16)+'" y="69" width="12" height="3" rx="1.5" fill="'+dark+'"/>':"")+
+   '<path d="M'+s.mirror[0]+','+s.mirror[1]+' q-8,-2 -10,4 q6,3 12,1 z" fill="'+shade(c,-.3)+'" stroke="'+dark+'" stroke-width=".8"/>'+
+   '<rect x="'+s.hl[0]+'" y="'+s.hl[1]+'" width="'+s.hl[2]+'" height="'+s.hl[3]+'" rx="2" fill="#fffbe0"/><ellipse cx="'+(s.hl[0]+s.hl[2])+'" cy="'+(s.hl[1]+3)+'" rx="22" ry="6" fill="#fff6a8" opacity=".55" filter="url(#bl'+g+')"/>'+
+   '<rect x="'+s.tl[0]+'" y="'+s.tl[1]+'" width="'+s.tl[2]+'" height="'+s.tl[3]+'" rx="2" fill="#ff2340"/><ellipse cx="'+s.tl[0]+'" cy="'+(s.tl[1]+3)+'" rx="10" ry="5" fill="#ff2340" opacity=".6" filter="url(#bl'+g+')"/>'+
+   '<path d="M20,88 L300,88" stroke="'+dark+'" stroke-width="2" opacity=".35"/>';
+  const wheels=wheel(s.wh[0])+wheel(s.wh[1]);
+  const tf=s.flip?' transform="translate(320,0) scale(-1,1)"':"";
   return'<svg viewBox="0 0 320 128" xmlns="http://www.w3.org/2000/svg"><defs>'+
-   '<linearGradient id="bd'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(c,.35)+'"/><stop offset=".45" stop-color="'+c+'"/><stop offset="1" stop-color="'+shade(c,-.45)+'"/></linearGradient>'+
-   '<linearGradient id="gl'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe9ff" stop-opacity=".55"/><stop offset=".5" stop-color="#1b1030"/><stop offset="1" stop-color="#ff4fa0" stop-opacity=".45"/></linearGradient>'+
-   '<radialGradient id="rim'+g+'"><stop offset="0" stop-color="#f4f4f6"/><stop offset="1" stop-color="#6a6676"/></radialGradient>'+
-   '<filter id="bl'+g+'" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="6"/></filter></defs>'+
-   '<ellipse cx="165" cy="118" rx="140" ry="7" fill="#ff2e88" opacity=".85" filter="url(#bl'+g+')"/>'+
-   '<ellipse cx="165" cy="120" rx="130" ry="4" fill="#000" opacity=".55"/>'+
-   '<g'+(flip?' transform="translate(320,0) scale(-1,1)"':'')+'>'+
-   '<path d="'+s.b+'" fill="url(#bd'+g+')" stroke="'+shade(c,-.6)+'" stroke-width="1.5"/>'+
-   '<path d="'+s.ln+'" stroke="'+shade(c,.6)+'" stroke-width="1.5" opacity=".55"/>'+
-   '<path d="'+s.w+'" fill="url(#gl'+g+')" stroke="#0c0812" stroke-width="1.5"/>'+
-   '<rect x="'+(s.hl[0]-6)+'" y="'+s.hl[1]+'" width="12" height="5" rx="2" fill="#fffbe0"/><rect x="'+(s.hl[0]-6)+'" y="'+s.hl[1]+'" width="12" height="5" rx="2" fill="#fff6a8" filter="url(#bl'+g+')"/>'+
-   '<rect x="'+(s.tl[0]-5)+'" y="'+s.tl[1]+'" width="10" height="6" rx="2" fill="#ff2340"/>'+
-   '</g>'+(flip?'<g transform="translate(320,0) scale(-1,1)">'+wheel(s.wh[0])+wheel(s.wh[1])+'</g>':wheel(s.wh[0])+wheel(s.wh[1]))+'</svg>'}
+   '<linearGradient id="bd'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+light+'"/><stop offset=".38" stop-color="'+c+'"/><stop offset=".62" stop-color="'+shade(c,-.12)+'"/><stop offset="1" stop-color="'+shade(c,-.6)+'"/></linearGradient>'+
+   '<linearGradient id="hl'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".56" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#ff2e88" stop-opacity="0"/><stop offset="1" stop-color="#ff2e88" stop-opacity=".25"/></linearGradient>'+
+   '<linearGradient id="gl'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1846"/><stop offset="1" stop-color="#0d0718"/></linearGradient>'+
+   '<linearGradient id="rf'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe9ff" stop-opacity=".9"/><stop offset=".35" stop-color="#7fe9ff" stop-opacity="0"/><stop offset=".6" stop-color="#ff4fa0" stop-opacity="0"/><stop offset="1" stop-color="#ff4fa0" stop-opacity=".9"/></linearGradient>'+
+   '<radialGradient id="rim'+g+'" cx=".4" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#a9a6b4"/><stop offset="1" stop-color="#55515f"/></radialGradient>'+
+   '<filter id="bl'+g+'" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
+   '<ellipse cx="165" cy="119" rx="142" ry="7" fill="#ff2e88" opacity=".8" filter="url(#bl'+g+')"/><ellipse cx="165" cy="120" rx="132" ry="4" fill="#000" opacity=".6"/>'+
+   '<g'+tf+'>'+inner+'</g><g'+tf+'>'+wheels+'</g></svg>'}
+
+/* ---------- photos ---------- */
+const PHU={}; // 클라우드 사진 signed URL 캐시
+const phKey=k=>"gar-ph-"+sid()+"-"+k;
+function photoSrc(c){if(!c||!c.photo)return null;
+  if(c.photo==="local")return ls.get(phKey(c.key),null);
+  const hit=PHU[c.photo]||jp(ls.get("gar-phu-"+c.photo),null);
+  if(hit&&hit.exp>Date.now()+6e5){PHU[c.photo]=hit;return hit.url}
+  if(SESS.mode==="cloud"&&!PHU[c.photo]){PHU[c.photo]={url:null,exp:0,pending:true};
+    sbc().storage.from("car-photos").createSignedUrl(c.photo,7*86400).then(({data})=>{if(data){const v={url:data.signedUrl,exp:Date.now()+7*864e5};PHU[c.photo]=v;ls.set("gar-phu-"+c.photo,JSON.stringify(v));render()}})}
+  return hit&&hit.url||null}
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>res({blob:b,url:cv.toDataURL("image/jpeg",q)}),"image/jpeg",q)};img.onerror=rej;img.src=u})}
 
 /* ---------- view state ---------- */
 const V={tab:ls.get("gar-tab","garage"),car:null,p:"month",cur:null,sel:-1,drv:null};
 function curCar(){const cs=cars();if(!cs.length)return null;if(V.car&&cs.some(c=>c.key===V.car))return V.car;const me=drvOf(SESS.me);const mine=(me&&me.car&&cs.find(c=>c.key===me.car))||cs.find(c=>c.owner===SESS.me)||cs[0];return mine.key}
 function carChips(sel,withAll){return'<div class="chips">'+cars().map(c=>'<button class="sk'+(c.key===sel?' on':'')+'" data-car="'+esc(c.key)+'"><span>'+esc(c.name)+'</span></button>').join("")+
-  (withAll?'<button class="sk'+(sel==="all"?' on':'')+'" data-car="all"><span>전체</span></button>':'<button class="sk add" data-addcar><span>＋ 차량</span></button>')+'</div>'}
+  (withAll?'<button class="sk'+(sel==="all"?' on':'')+'" data-car="all"><span>'+T("전체","Все","All")+'</span></button>':'<button class="sk add" data-addcar><span>＋ '+T("차량","Машина","Car")+'</span></button>')+'</div>'}
 const bar=(r,cls)=>{const n=12,f=Math.round(Math.max(0,Math.min(1,r))*n);let s='<div class="bar '+(cls||"")+'">';for(let i=0;i<n;i++)s+='<i class="'+(i<f?"f":"")+'"></i>';return s+"</div>"};
-const ddTag=d=>d==null?"":'<span class="dd '+(d<0?"r":d<=30?"o":"g")+'">'+(d<0?"D+"+(-d):d===0?"D-DAY":"D-"+d)+'</span>';
+const ddTxt=d=>d<0?"D+"+(-d):d===0?"D-DAY":"D-"+d;
+const ddTag=d=>d==null?"":'<span class="dd '+(d<0?"r":d<=30?"o":"g")+'">'+ddTxt(d)+'</span>';
 function starsHTML(n){let s='<span class="stars">';for(let i=0;i<5;i++)s+='<span class="'+(i<n?"on":"off")+'">★</span>';return s+"</span>"}
+const specGrid=rows=>'<div class="spec">'+rows.map(([a,b])=>'<div><small>'+a+'</small><b>'+(String(b).indexOf("<span")>=0?b:esc(b))+'</b></div>').join("")+'</div>';
 
 /* ---------- render ---------- */
 function render(){
   if(!SESS||!SESS.me)return;
-  $("gName").textContent=SESS.garageName||(SESS.mode==="demo"?"체험 모드":"");
+  $("gName").textContent=SESS.garageName||(SESS.mode==="demo"?T("체험 모드","Демо","Demo"):"");
   [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.tab===V.tab));
   const dueAll=cars().reduce((a,c)=>a+heat(c.key).due,0);
-  const mt=document.querySelector('[data-tab="missions"] .i');mt.innerHTML="🎯"+(dueAll?'<span class="badge">'+dueAll+'</span>':"");
+  document.querySelector('.tab[data-tab="missions"] .i').innerHTML="🎯"+(dueAll?'<span class="badge">'+dueAll+'</span>':"");
   const v=$("view");
-  if(!cars().length&&V.tab!=="driver"){v.innerHTML='<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:54px">🏁</div><div class="h" style="justify-content:center;font-size:22px">차고가 비어 있어요</div><div class="note">첫 차를 등록하고 게임을 시작하세요</div><div class="btns"><button class="go" data-addcar>＋ 첫 차 등록</button></div></div>';return}
+  if(!cars().length&&V.tab!=="driver"){v.innerHTML='<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:54px">🏁</div><div class="h" style="justify-content:center;font-size:22px">'+T("차고가 비어 있어요","Гараж пуст","Your garage is empty")+'</div><div class="note">'+T("첫 차를 등록하고 게임을 시작하세요","Добавьте первую машину и начните игру","Add your first car to start the game")+'</div><div class="btns"><button class="go" data-addcar>＋ '+T("첫 차 등록","Добавить машину","Add a car")+'</button></div></div>';return}
   ({garage:rGarage,missions:rMissions,stats:rStats,driver:rDriver}[V.tab]||rGarage)(v);
 }
 function rGarage(v){
   const k=curCar(),c=carOf(k),t=today(),ym=t.slice(0,7),L=logs(k),o=odoNow(k);
-  const mL=L.filter(x=>x.date.slice(0,7)===ym),mW=mL.reduce((a,x)=>a+x.amount,0);
+  const mW=L.filter(x=>x.date.slice(0,7)===ym).reduce((a,x)=>a+x.amount,0);
   const from=dsOf(new Date(Date.now()-90*864e5)),km90=kmIn(L,from,t),lit90=L.filter(x=>x.kind==="fuel"&&x.date>=from).reduce((a,x)=>a+x.liters,0),eff=km90&&lit90?km90/lit90:0;
   const cond=condition(k),h=heat(k),st=wantedStars(h),kmM=kmIn(L,ym+"-01",t),owner=drvOf(c.owner);
-  const mi=missions(k),urgent=[...mi.parts.map(p=>({n:p.cat,lv:p.lv})),...mi.dates].filter(x=>x.lv==="due"||x.lv==="soon");
-  const unit=isEV(k)?"km/kWh":"km/L";
-  v.innerHTML=carChips(k)+
-  '<section class="hero"><div class="sun"></div><div class="palm" style="left:8px">🌴</div><div class="palm" style="right:6px;transform:scaleX(-1)">🌴</div><div class="floor"></div>'+
-    '<div class="ttl"><small>'+esc([c.model,c.year].filter(Boolean).join(" · ")||"MY RIDE")+'</small><b>'+esc(c.name)+'</b></div>'+
-    '<div class="odo"><div class="dg">'+(o?String(o.odo).padStart(6,"0"):"------")+'</div><small>ODOMETER KM</small></div>'+
-    '<div class="car">'+carSVG(c.body,c.color,"h")+'</div>'+(c.plate?'<div class="plate">'+esc(c.plate)+'</div>':"")+'</section>'+
-  '<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m">'+(st?"정비 수배 레벨 "+st:"수배 없음 · 깨끗한 차")+'<small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠️ ":"🔔 ")+esc(x.n)).join("  "):"진행 중인 긴급 미션이 없어요")+'</small></span><span>›</span></button>'+
-  '<section class="card"><div class="h"><span class="en">PERFORMANCE</span><span class="sp"></span></div>'+
+  const mi=missions(k),urgent=[...mi.parts.map(p=>({n:catN(p.cat),lv:p.lv})),...mi.dates].filter(x=>x.lv==="due"||x.lv==="soon");
+  const unit=isEV(k)?"km/kWh":"km/L",ph=photoSrc(c);
+  const ttl='<div class="ttl"><small>'+esc([c.model,c.year].filter(Boolean).join(" · ")||"MY RIDE")+'</small><b>'+esc(c.name)+'</b></div><div class="odo"><div class="dg">'+(o?String(o.odo).padStart(6,"0"):"------")+'</div><small>ODOMETER KM</small></div>';
+  const hero=ph?'<section class="hero ph"><img src="'+esc(ph)+'" alt=""><div class="shade"></div><div class="scan"></div><div class="frame"></div>'+ttl+(c.plate?'<div class="plate">'+esc(c.plate)+'</div>':"")+'<button class="cam" data-editcar="'+esc(k)+'">📷</button></section>'
+    :'<section class="hero"><div class="sun"></div><div class="palm" style="left:8px">🌴</div><div class="palm" style="right:6px;transform:scaleX(-1)">🌴</div><div class="floor"></div>'+ttl+'<div class="car">'+carSVG(c.body,c.color,"h")+'</div>'+(c.plate?'<div class="plate">'+esc(c.plate)+'</div>':"")+'<button class="cam" data-editcar="'+esc(k)+'" style="bottom:auto;top:64px">📷</button></section>';
+  v.innerHTML=carChips(k)+hero+
+  '<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m">'+(st?T("정비 수배 레벨 ","Уровень розыска ","Wanted level ")+st:T("수배 없음 · 깨끗한 차","Розыска нет · машина в порядке","Not wanted · all clear"))+'<small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠️ ":"🔔 ")+esc(x.n)).join("  "):T("진행 중인 긴급 미션이 없어요","Срочных миссий нет","No urgent missions"))+'</small></span><span>›</span></button>'+
+  '<section class="card"><div class="h"><span class="en">PERFORMANCE</span></div>'+
     '<div class="sb"><span class="l">CONDITION</span>'+bar(cond==null?0:cond/100)+'<span class="v">'+(cond==null?"-":cond+"%")+'</span></div>'+
     '<div class="sb"><span class="l">EFFICIENCY</span>'+bar(eff/(isEV(k)?8:20),"w")+'<span class="v">'+(eff?eff.toFixed(1)+" "+unit:"-")+'</span></div>'+
     '<div class="sb"><span class="l">MILEAGE</span>'+bar(kmM/2000,"p")+'<span class="v">'+(kmM?num(kmM)+"km":"-")+'</span></div>'+
-    '<div class="sb"><span class="l">SPENT</span>'+bar(mW/500000,"w")+'<span class="v">'+(mW?mshort(mW)+"원":"-")+'</span></div>'+
+    '<div class="sb"><span class="l">SPENT</span>'+bar(mW/500000,"w")+'<span class="v">'+(mW?mshort(mW):"-")+'</span></div>'+
   '</section>'+
-  '<section class="card"><div class="h">차량 정보 <span class="en">SPECS</span><span class="sp"></span><button class="mini" data-editcar="'+esc(k)+'">🔧 튜닝</button></div><div class="spec">'+
-    [["차종",(BODIES.find(b=>b[0]===c.body)||["","-"])[1]],["연료",c.fuel||"-"],["연식",c.year||"-"],["번호판",c.plate||"-"],
-     ["보험 만기",c.insExp?sdate(c.insExp)+ddTag(dayDiff(t,c.insExp)):"-"],["정기검사",c.inspDue?sdate(c.inspDue)+ddTag(dayDiff(t,c.inspDue)):"-"],
-     ["타이어",c.tire||"-"],["엔진오일",c.oil||"-"],["주 운전자",owner?(owner.avatar||"")+" "+owner.name:"-"],["기록",L.length+"건"]]
-     .map(([a,b])=>'<div><small>'+a+'</small><b>'+(String(b).indexOf("<span")>=0?b:esc(b))+'</b></div>').join("")+'</div>'+
+  '<section class="card"><div class="h">'+T("차량 정보","Машина","Specs")+' <span class="en">SPECS</span><span class="sp"></span><button class="mini" data-editcar="'+esc(k)+'">🔧 '+T("튜닝","Тюнинг","Tune")+'</button></div>'+
+    specGrid([[T("차종","Кузов","Body"),(BODIES().find(b=>b[0]===c.body)||["","-"])[1]],[T("연료","Топливо","Fuel"),fuelN(c.fuel)],[T("연식","Год","Year"),c.year||"-"],[T("번호판","Номер","Plate"),c.plate||"-"],
+     [T("보험 만기","Страховка до","Insurance"),c.insExp?sdate(c.insExp)+ddTag(dayDiff(t,c.insExp)):"-"],[T("정기검사","Техосмотр","Inspection"),c.inspDue?sdate(c.inspDue)+ddTag(dayDiff(t,c.inspDue)):"-"],
+     [T("타이어","Шины","Tires"),c.tire||"-"],[T("엔진오일","Масло","Engine oil"),c.oil||"-"],[T("주 운전자","Водитель","Main driver"),owner?(owner.avatar||"")+" "+owner.name:"-"],[T("기록","Записей","Records"),String(L.length)]])+
     (c.memo?'<div class="note" style="margin-top:8px">📝 '+esc(c.memo)+'</div>':"")+'</section>';
 }
-function misCard(p,car){const per=[p.ik?num(p.ik)+"km":"",p.im?(p.im%12===0?p.im/12+"년":p.im+"개월"):""].filter(Boolean).join(" / ");
-  if(p.lv==="none")return'<button class="mis none" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span><span class="m"><b>'+p.cat+'</b><small>권장 '+per+' · 기록 없음</small></span><span class="st">START<small>첫 기록 남기기</small></span></button>';
+function misCard(p,car){const per=[p.ik?num(p.ik)+"km":"",p.im?(p.im%12===0?p.im/12+T("년"," г."," yr"):p.im+T("개월"," мес"," mo")):""].filter(Boolean).join(" / ");
+  const nm=catN(p.cat),open='<button class="mis '+(p.lv==="na"?"":p.lv)+'" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span>';
+  if(p.lv==="none")return open+'<span class="m"><b>'+nm+'</b><small>'+T("권장 ","Норма ","Every ")+per+'</small></span><span class="st">START<small>'+T("첫 기록 남기기","Первая запись","First record")+'</small></span></button>';
   const last=sdate(p.last.date)+(p.last.odo?" · "+num(p.last.odo)+"km":"");
-  if(p.lv==="na")return'<button class="mis" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span><span class="m"><b>'+p.cat+'</b><small>마지막 '+last+'</small></span><span class="st">?<small>주행거리 기록 필요</small></span></button>';
-  const a=[];if(p.leftK!=null)a.push(num(Math.abs(p.leftK))+"km "+(p.leftK>=0?"남음":"초과"));if(p.leftD!=null)a.push((Math.abs(p.leftD)>=60?Math.round(Math.abs(p.leftD)/30.4)+"개월":Math.abs(p.leftD)+"일")+" "+(p.leftD>=0?"남음":"지남"));
-  return'<button class="mis '+p.lv+'" data-mis="'+esc(p.cat)+'" data-mcar="'+esc(car)+'"><span class="e">'+EMO[p.cat]+'</span><span class="m"><b>'+p.cat+'</b><small>마지막 '+last+'</small></span><span class="st">'+(p.lv==="due"?"긴급!":p.lv==="soon"?"곧":"CLEAR")+'<small>'+a.join(" · ")+'</small></span><span class="pb"><i style="width:'+Math.min(100,Math.round(p.r*100))+'%"></i></span></button>'}
+  if(p.lv==="na")return open+'<span class="m"><b>'+nm+'</b><small>'+T("마지막 ","Последн. ","Last ")+last+'</small></span><span class="st">?<small>'+T("주행거리 기록 필요","Нужен пробег","Add odometer")+'</small></span></button>';
+  const a=[];if(p.leftK!=null)a.push(num(Math.abs(p.leftK))+"km "+(p.leftK>=0?T("남음","осталось","left"):T("초과","перебег","over")));if(p.leftD!=null)a.push(durTxt(p.leftD)+" "+(p.leftD>=0?T("남음","осталось","left"):T("지남","просрочено","overdue")));
+  return open+'<span class="m"><b>'+nm+'</b><small>'+T("마지막 ","Последн. ","Last ")+last+'</small></span><span class="st">'+(p.lv==="due"?T("긴급!","СРОЧНО!","URGENT!"):p.lv==="soon"?T("곧","СКОРО","SOON"):"CLEAR")+'<small>'+a.join(" · ")+'</small></span><span class="pb"><i style="width:'+Math.min(100,Math.round(p.r*100))+'%"></i></span></button>'}
 function rMissions(v){
   const k=curCar(),mi=missions(k),h=heat(k),st=wantedStars(h),ord={due:0,soon:1,none:2,na:3,ok:4};
   const parts=mi.parts.slice().sort((a,b)=>ord[a.lv]-ord[b.lv]);
   const me=drvOf(SESS.me),dRen=me&&me.renew?dayDiff(today(),me.renew):null;
   v.innerHTML=carChips(k)+
-  '<div class="wanted'+(st?"":" ok")+'" style="margin-top:0">'+starsHTML(st)+'<span class="m">'+(st?"정비 수배 레벨 "+st:"ALL CLEAR")+'<small>긴급 '+h.due+' · 곧 '+h.soon+'</small></span><button class="mini" data-cyc="'+esc(k)+'" style="font-size:12px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:99px;background:rgba(25,230,212,.1)">⚙ 주기</button></div>'+
-  (mi.dates.length||dRen!=null?'<div class="sec">D-DAY MISSIONS</div>'+mi.dates.map(x=>'<button class="mis '+x.lv+'" data-editcar="'+esc(k)+'"><span class="e">'+x.e+'</span><span class="m"><b>'+x.n+'</b><small>'+sdate(x.date)+'</small></span><span class="st">'+(x.d<0?"D+"+(-x.d):x.d===0?"D-DAY":"D-"+x.d)+'<small>'+(x.lv==="due"?"기한 지남":x.lv==="soon"?"한 달 안":"여유")+'</small></span></button>').join("")+
-    (dRen!=null?'<button class="mis '+(dRen<0?"due":dRen<=60?"soon":"ok")+'" data-tab="driver"><span class="e">🪪</span><span class="m"><b>면허 갱신 · 적성검사</b><small>'+esc(me.name)+' · '+sdate(me.renew)+'</small></span><span class="st">'+(dRen<0?"D+"+(-dRen):"D-"+dRen)+'<small>드라이버</small></span></button>':""):"")+
+  '<div class="wanted'+(st?"":" ok")+'" style="margin-top:0">'+starsHTML(st)+'<span class="m">'+(st?T("정비 수배 레벨 ","Уровень розыска ","Wanted level ")+st:"ALL CLEAR")+'<small>'+T("긴급 ","Срочно ","Urgent ")+h.due+' · '+T("곧 ","Скоро ","Soon ")+h.soon+'</small></span><button class="mini2" data-cyc="'+esc(k)+'">⚙ '+T("주기","Интервалы","Intervals")+'</button></div>'+
+  (mi.dates.length||dRen!=null?'<div class="sec">D-DAY MISSIONS</div>'+mi.dates.map(x=>'<button class="mis '+x.lv+'" data-editcar="'+esc(k)+'"><span class="e">'+x.e+'</span><span class="m"><b>'+x.n+'</b><small>'+sdate(x.date)+'</small></span><span class="st">'+ddTxt(x.d)+'<small>'+(x.lv==="due"?T("기한 지남","Просрочено","Overdue"):x.lv==="soon"?T("한 달 안","В течение месяца","Within a month"):T("여유","Есть время","On track"))+'</small></span></button>').join("")+
+    (dRen!=null?'<button class="mis '+(dRen<0?"due":dRen<=60?"soon":"ok")+'" data-tab="driver"><span class="e">🪪</span><span class="m"><b>'+T("면허 갱신 · 적성검사","Продление прав","License renewal")+'</b><small>'+esc(me.name)+' · '+sdate(me.renew)+'</small></span><span class="st">'+ddTxt(dRen)+'<small>DRIVER</small></span></button>':""):"")+
   '<div class="sec">PARTS MISSIONS</div>'+parts.map(p=>misCard(p,k)).join("")+
-  '<div class="note" style="margin-top:12px">권장 주기는 일반 기준이에요. 차량 설명서·정비소 안내에 맞게 ⚙ 주기에서 바꿀 수 있어요.</div>';
+  '<div class="note" style="margin-top:12px">'+T("권장 주기는 일반 기준이에요. 차량 설명서·정비소 안내에 맞게 ⚙ 주기에서 바꿀 수 있어요.","Интервалы — общие рекомендации. Подстройте их под инструкцию к машине в ⚙ Интервалы.","Intervals are general guidelines. Adjust them to your owner's manual in ⚙ Intervals.")+'</div>';
 }
-function range(){const cur=V.cur||parse(today()),y=cur.getFullYear(),m=cur.getMonth();
-  if(V.p==="week"){const s=new Date(cur);s.setDate(s.getDate()-s.getDay());const b=[];for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=dsOf(d);b.push({lab:DOW[i],full:(d.getMonth()+1)+"월 "+d.getDate()+"일",from:k,to:k})}const e=new Date(s);e.setDate(s.getDate()+6);return{from:dsOf(s),to:dsOf(e),title:(s.getMonth()+1)+"/"+s.getDate()+" – "+(e.getMonth()+1)+"/"+e.getDate(),b}}
-  if(V.p==="month"){const n=new Date(y,m+1,0).getDate(),b=[];for(let i=1;i<=n;i++){const k=dsOf(new Date(y,m,i));b.push({lab:(i===1||i%5===0)?String(i):"",full:(m+1)+"월 "+i+"일",from:k,to:k})}return{from:dsOf(new Date(y,m,1)),to:dsOf(new Date(y,m,n)),title:y+"년 "+(m+1)+"월",b}}
-  const b=[];for(let i=0;i<12;i++)b.push({lab:String(i+1),full:y+"년 "+(i+1)+"월",from:dsOf(new Date(y,i,1)),to:dsOf(new Date(y,i+1,0))});return{from:y+"-01-01",to:y+"-12-31",title:y+"년",b}}
+function range(){const cur=V.cur||parse(today()),y=cur.getFullYear(),m=cur.getMonth(),DW=DOW();
+  if(V.p==="week"){const s=new Date(cur);s.setDate(s.getDate()-s.getDay());const b=[];for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);const k=dsOf(d);b.push({lab:DW[i],full:dayTitle(d),from:k,to:k})}const e=new Date(s);e.setDate(s.getDate()+6);return{from:dsOf(s),to:dsOf(e),title:dayTitle(s)+" – "+dayTitle(e),b}}
+  if(V.p==="month"){const n=new Date(y,m+1,0).getDate(),b=[];for(let i=1;i<=n;i++){const d=new Date(y,m,i),k=dsOf(d);b.push({lab:(i===1||i%5===0)?String(i):"",full:dayTitle(d),from:k,to:k})}return{from:dsOf(new Date(y,m,1)),to:dsOf(new Date(y,m,n)),title:monTitle(y,m),b}}
+  const b=[];for(let i=0;i<12;i++)b.push({lab:String(i+1),full:monTitle(y,i),from:dsOf(new Date(y,i,1)),to:dsOf(new Date(y,i+1,0))});return{from:y+"-01-01",to:y+"-12-31",title:String(y),b}}
 function rStats(v){
   const k=V.car==="all"?"all":curCar(),t=today(),R=range(),A=logs(k),I=A.filter(x=>x.date>=R.from&&x.date<=R.to);
   const fW=I.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.amount,0),sW=I.filter(x=>x.kind==="service").reduce((a,x)=>a+x.amount,0),km=kmIn(A,R.from,R.to),lit=I.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.liters,0);
-  const eff=km&&lit?km/lit:0,per=km?(fW+sW)/km:0;
+  const eff=km&&lit?km/lit:0,per=km?(fW+sW)/km:0,ev=k!=="all"&&isEV(k);
   const B=R.b.map(b=>{const it=I.filter(x=>x.date>=b.from&&x.date<=b.to);return Object.assign({},b,{f:it.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.amount,0),s:it.filter(x=>x.kind==="service").reduce((a,x)=>a+x.amount,0)})});
-  const W=340,H=160,T=10,BOT=18,Lx=36,Rr=6,n=B.length,cw=(W-Lx-Rr)/n,mx=Math.max(1,...B.map(b=>b.f+b.s)),sc=(H-T-BOT)/mx,bw=Math.max(2,Math.min(18,cw*.62)),base=H-BOT;
+  const W=340,H=160,Tp=10,BOT=18,Lx=36,Rr=6,n=B.length,cw=(W-Lx-Rr)/n,mx=Math.max(1,...B.map(b=>b.f+b.s)),sc=(H-Tp-BOT)/mx,bw=Math.max(2,Math.min(18,cw*.62)),base=H-BOT;
   let g='<svg viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="gf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd23f"/></linearGradient><linearGradient id="gs" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2e88"/><stop offset="1" stop-color="#ff7ab8"/></linearGradient></defs>';
   [mx,mx/2,0].forEach(val=>{const y=base-val*sc;g+='<line x1="'+Lx+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="'+(val===0?"rgba(255,255,255,.25)":"rgba(255,255,255,.07)")+'"/><text x="'+(Lx-4)+'" y="'+(y+3)+'" font-size="8" fill="#a99bc4" text-anchor="end">'+mshort(val)+'</text>'});
-  B.forEach((b,i)=>{const x=Lx+i*cw+cw/2;if(i===V.sel)g+='<rect x="'+(Lx+i*cw)+'" y="'+T+'" width="'+cw+'" height="'+(H-T-BOT)+'" fill="rgba(255,255,255,.07)" rx="3"/>';
+  B.forEach((b,i)=>{const x=Lx+i*cw+cw/2;if(i===V.sel)g+='<rect x="'+(Lx+i*cw)+'" y="'+Tp+'" width="'+cw+'" height="'+(H-Tp-BOT)+'" fill="rgba(255,255,255,.07)" rx="3"/>';
     if(b.f)g+='<rect x="'+(x-bw/2)+'" y="'+(base-b.f*sc)+'" width="'+bw+'" height="'+Math.max(1,b.f*sc)+'" rx="2" fill="url(#gf)"/>';
     if(b.s)g+='<rect x="'+(x-bw/2)+'" y="'+(base-(b.f+b.s)*sc)+'" width="'+bw+'" height="'+Math.max(1,b.s*sc)+'" rx="2" fill="url(#gs)"/>';
     if(b.lab)g+='<text x="'+x+'" y="'+(H-5)+'" font-size="8.5" fill="#a99bc4" text-anchor="middle">'+b.lab+'</text>';
@@ -596,36 +616,67 @@ function rStats(v){
   const sb=B[V.sel],tip=sb?"<b>"+sb.full+"</b> · ⛽ "+won(sb.f)+" · 🔧 "+won(sb.s):"";
   const rows=I.slice().reverse();
   v.innerHTML=carChips(k,true)+
-  '<section class="card" style="margin-top:0"><div class="seg">'+[["week","주"],["month","월"],["year","년"]].map(([a,l])=>'<button data-per="'+a+'" class="'+(V.p===a?"on":"")+'">'+l+'</button>').join("")+'</div>'+
+  '<section class="card" style="margin-top:0"><div class="seg">'+[["week",T("주","Неделя","Week")],["month",T("월","Месяц","Month")],["year",T("년","Год","Year")]].map(([a,l])=>'<button data-per="'+a+'" class="'+(V.p===a?"on":"")+'">'+l+'</button>').join("")+'</div>'+
    '<div class="nav"><button data-nav="-1">‹</button><b>'+R.title+'</b><button data-nav="1"'+(R.from<=t&&R.to>=t?" disabled":"")+'>›</button></div>'+
-   '<div class="sum"><div class="f"><span>⛽ 주유</span><b>'+mshort(fW)+'</b></div><div class="s"><span>🔧 정비</span><b>'+mshort(sW)+'</b></div><div class="k"><span>📏 주행</span><b>'+(km?num(km):"-")+'</b></div></div>'+
-   '<div class="eff">연비 <b>'+(eff?eff.toFixed(1)+(k!=="all"&&isEV(k)?" km/kWh":" km/L"):"-")+'</b> · 1km당 <b>'+(per?won(per):"-")+'</b>'+(lit?' · <b>'+lit.toFixed(1)+(k!=="all"&&isEV(k)?"kWh":"L")+'</b>':"")+'</div>'+
+   '<div class="sum"><div class="f"><span>⛽ '+T("주유","Топливо","Fuel")+'</span><b>'+mshort(fW)+'</b></div><div class="s"><span>🔧 '+T("정비","Сервис","Service")+'</span><b>'+mshort(sW)+'</b></div><div class="k"><span>📏 km</span><b>'+(km?num(km):"-")+'</b></div></div>'+
+   '<div class="eff">'+T("연비","Расход","Efficiency")+' <b>'+(eff?eff.toFixed(1)+(ev?" km/kWh":" km/L"):"-")+'</b> · '+T("1km당","за 1 км","per km")+' <b>'+(per?won(per):"-")+'</b>'+(lit?' · <b>'+lit.toFixed(1)+(ev?"kWh":"L")+'</b>':"")+'</div>'+
    '<div class="chart">'+g+'</div><div class="tip">'+tip+'</div></section>'+
-  '<section class="card"><div class="h">기록 <span class="en">LOG</span><span class="sp"></span><span class="note">'+I.length+'건</span></div>'+
-   (rows.length?rows.map(x=>{const d=drvOf(x.by);return'<button class="row" data-edit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?(isEV(x.car)?"⚡":"⛽"):(EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?(isEV(x.car)?"충전":"주유")+(x.liters?" · "+x.liters+(isEV(x.car)?"kWh":"L"):""):esc(x.cat||"정비"))+(x.memo?" · "+esc(x.memo):"")+'</span>'+
-     '<span class="s">'+x.date.slice(5).replace("-","/")+(k==="all"?" · "+esc((carOf(x.car)||{}).name||x.car):"")+(x.odo?" · "+num(x.odo)+"km":"")+(d?" · "+(d.avatar||"")+esc(d.name):"")+'</span></span><span class="a">'+won(x.amount)+'</span></button>'}).join(""):'<div class="empty">이 기간에는 기록이 없어요</div>')+'</section>';
+  '<section class="card"><div class="h">'+T("기록","Журнал","Log")+' <span class="en">LOG</span><span class="sp"></span><span class="note">'+I.length+'</span></div>'+
+   (rows.length?rows.map(x=>{const d=drvOf(x.by);return'<button class="row" data-edit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?(isEV(x.car)?"⚡":"⛽"):(EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?fuelWord(x.car)+(x.liters?" · "+x.liters+(isEV(x.car)?"kWh":"L"):""):esc(catN(x.cat||"수리")))+(x.memo?" · "+esc(x.memo):"")+'</span>'+
+     '<span class="s">'+sdate(x.date).slice(3)+(k==="all"?" · "+esc((carOf(x.car)||{}).name||x.car):"")+(x.odo?" · "+num(x.odo)+"km":"")+(d?" · "+(d.avatar||"")+esc(d.name):"")+'</span></span><span class="a">'+won(x.amount)+'</span></button>'}).join(""):'<div class="empty">'+T("이 기간에는 기록이 없어요","За этот период записей нет","No records for this period")+'</div>')+'</section>';
 }
 function rDriver(v){
-  const ds=drivers();const k=V.drv&&ds.some(d=>d.key===V.drv)?V.drv:SESS.me;const d=drvOf(k)||{key:k,name:"드라이버",avatar:"😎"};
+  const ds=drivers();const k=V.drv&&ds.some(d=>d.key===V.drv)?V.drv:SESS.me;const d=drvOf(k)||{key:k,name:"Driver",avatar:"😎"};
   const xp=xpOf(k),lv=lvOf(xp),rk=rankOf(lv),lo=lvXp(lv),hi=lvXp(lv+1),t=today();
   const L=all("log").filter(r=>r.by===k).map(lg),spent=L.reduce((a,x)=>a+x.amount,0),lit=L.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.liters,0);
   const yrs=d.licDate?Math.max(0,Math.floor(dayDiff(d.licDate,t)/365.25)):null,mc=carOf(d.car);
-  v.innerHTML='<div class="chips">'+ds.map(x=>'<button class="sk'+(x.key===k?" on":"")+'" data-drv="'+esc(x.key)+'"><span>'+(x.avatar||"")+" "+esc(x.name)+(x.key===SESS.me?" (나)":"")+'</span></button>').join("")+(SESS.mode!=="cloud"?'<button class="sk add" data-newdrv><span>＋ 드라이버</span></button>':"")+'</div>'+
+  v.innerHTML='<div class="chips">'+ds.map(x=>'<button class="sk'+(x.key===k?" on":"")+'" data-drv="'+esc(x.key)+'"><span>'+(x.avatar||"")+" "+esc(x.name)+(x.key===SESS.me?T(" (나)"," (я)"," (me)"):"")+'</span></button>').join("")+(SESS.mode!=="cloud"?'<button class="sk add" data-newdrv><span>＋ '+T("드라이버","Водитель","Driver")+'</span></button>':"")+'</div>'+
   '<section class="dcard"><div class="dtop"><div class="av">'+(d.avatar||"😎")+'</div><div class="dn"><b>'+esc(d.name)+'</b>'+(d.nick?'<i>"'+esc(d.nick)+'"</i>':"")+'<div class="rank"><span>'+rk[1]+' · '+rk[2]+'</span></div></div></div>'+
    '<div class="xp"><div class="lv"><span>LEVEL <b>'+lv+'</b></span><span>'+(xp-lo)+' / '+(hi-lo)+' XP</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div>'+
    (d.motto?'<div class="motto">“'+esc(d.motto)+'”</div>':"")+'</section>'+
-  '<section class="card"><div class="h">라이선스 <span class="en">LICENSE</span><span class="sp"></span>'+(k===SESS.me||SESS.mode!=="cloud"?'<button class="mini" data-editdrv="'+esc(k)+'">✏️ 수정</button>':"")+'</div><div class="spec">'+
-   [["면허",d.lic||"-"],["운전 경력",yrs!=null?yrs+"년":"-"],["갱신·적성검사",d.renew?sdate(d.renew)+ddTag(dayDiff(t,d.renew)):"-"],["주 차량",mc?mc.name:"-"]].map(([a,b])=>'<div><small>'+a+'</small><b>'+(String(b).indexOf("<span")>=0?b:esc(b))+'</b></div>').join("")+'</div></section>'+
-  '<section class="card"><div class="h">기록 <span class="en">CAREER</span></div><div class="sum"><div class="k"><span>기록</span><b>'+L.length+'</b></div><div class="f"><span>'+(lit?"주유 L":"주유")+'</span><b>'+(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length)+'</b></div><div class="s"><span>지출</span><b>'+mshort(spent)+'</b></div></div></section>'+
-  '<section class="card"><div class="h">업적 <span class="en">ACHIEVEMENTS</span></div><div class="ach">'+achievements(k).map(([e,n,s,on])=>'<div class="'+(on?"on":"lk")+'"><div class="e">'+e+'</div><b>'+n+'</b><small>'+s+'</small></div>').join("")+'</div></section>';
+  '<section class="card"><div class="h">'+T("면허","Права","License")+' <span class="en">LICENSE</span><span class="sp"></span>'+(k===SESS.me||SESS.mode!=="cloud"?'<button class="mini" data-editdrv="'+esc(k)+'">✏️ '+T("수정","Изменить","Edit")+'</button>':"")+'</div>'+
+   specGrid([[T("면허","Категория","Class"),licN(d.lic)],[T("운전 경력","Стаж","Experience"),yrs!=null?yrs+T("년"," лет"," yrs"):"-"],[T("갱신·적성검사","Продление","Renewal"),d.renew?sdate(d.renew)+ddTag(dayDiff(t,d.renew)):"-"],[T("주 차량","Машина","Main car"),mc?mc.name:"-"]])+'</section>'+
+  '<section class="card"><div class="h">'+T("커리어","Карьера","Career")+' <span class="en">CAREER</span></div><div class="sum"><div class="k"><span>'+T("기록","Записи","Records")+'</span><b>'+L.length+'</b></div><div class="f"><span>'+(lit?T("주유 L","Литры","Liters"):T("주유","Заправки","Refuels"))+'</span><b>'+(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length)+'</b></div><div class="s"><span>'+T("지출","Расходы","Spent")+'</span><b>'+mshort(spent)+'</b></div></div></section>'+
+  '<section class="card"><div class="h">'+T("업적","Достижения","Achievements")+' <span class="en">ACHIEVEMENTS</span></div><div class="ach">'+achievements(k).map(([e,n,s,on])=>'<div class="'+(on?"on":"lk")+'"><div class="e">'+e+'</div><b>'+n+'</b><small>'+s+'</small></div>').join("")+'</div></section>';
+}
+
+/* ---------- modals (언어별로 다시 그림) ---------- */
+function buildModals(){
+  const btns=(del)=>'<div class="btns">'+(del?'<button type="button" class="del" id="'+del+'">'+T("삭제","Удалить","Delete")+'</button>':"")+'<button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div>';
+  $("modals").innerHTML=
+  '<div class="back" id="pitM"><form class="modal" id="pitF" autocomplete="off"><div class="mh"><h3 id="pitT"></h3><div class="seg" id="pitKind" style="flex:0 0 11rem"><button type="button" data-k="fuel" class="on"></button><button type="button" data-k="service">'+T("정비","Сервис","Service")+'</button></div></div>'+
+   '<div class="f"><div class="pick" id="pitCar"></div></div><div id="pitSvc" class="f hide"><label>'+T("항목","Что сделали","Item")+'</label><div class="pick" id="pitCats"></div></div>'+
+   '<div class="r2"><div class="f"><label for="pAmt">'+T("금액 (원)","Сумма (₩)","Amount (₩)")+'</label><input id="pAmt" class="big" inputmode="numeric" placeholder="0"></div><div class="f" id="pLitW"><label for="pLit" id="pLitL"></label><input id="pLit" inputmode="decimal" placeholder="35.2"></div></div>'+
+   '<div class="r2"><div class="f"><label for="pOdo">'+T("주행거리 km (선택)","Пробег, км (необяз.)","Odometer km (optional)")+'</label><input id="pOdo" inputmode="numeric"></div><div class="f"><label for="pDate">'+T("날짜","Дата","Date")+'</label><input id="pDate" type="date"></div></div>'+
+   '<div class="f"><label for="pMemo">'+T("메모 (선택)","Заметка (необяз.)","Note (optional)")+'</label><input id="pMemo" maxlength="60" placeholder="'+T("예: 셀프주유, 타이어 4개","напр.: самообслуживание, 4 шины","e.g. self-service, 4 tires")+'"></div>'+btns("pDel")+'</form></div>'+
+  '<div class="back" id="carM"><form class="modal" id="carF" autocomplete="off"><div class="mh"><h3 id="carT"></h3></div>'+
+   '<div class="f"><label>'+T("사진","Фото","Photo")+'</label><div class="phbox"><div class="pv" id="cPv">🚗</div><button type="button" id="cPhPick">📷 '+T("사진 선택","Выбрать фото","Choose photo")+'</button><button type="button" id="cPhDel" class="hide">✕</button></div></div>'+
+   '<div class="r2"><div class="f"><label for="cName">'+T("이름","Имя машины","Name")+'</label><input id="cName" maxlength="20" placeholder="'+T("예: 우리 레이","напр.: Белая молния","e.g. White Bolt")+'"></div><div class="f"><label for="cModel">'+T("모델","Модель","Model")+'</label><input id="cModel" maxlength="30" placeholder="Kia Ray"></div></div>'+
+   '<div class="r2"><div class="f"><label for="cYear">'+T("연식","Год","Year")+'</label><input id="cYear" inputmode="numeric" maxlength="4" placeholder="2020"></div><div class="f"><label for="cPlate">'+T("번호판","Номер","Plate")+'</label><input id="cPlate" maxlength="14" placeholder="12가 3456"></div></div>'+
+   '<div class="f"><label>'+T("차종","Кузов","Body")+'</label><div class="pick" id="cBody"></div></div><div class="f"><label>'+T("색상","Цвет","Color")+'</label><div class="pick" id="cColor"></div></div>'+
+   '<div class="f"><label>'+T("연료","Топливо","Fuel")+'</label><div class="pick" id="cFuel"></div></div><div class="f"><label>'+T("주 운전자","Основной водитель","Main driver")+'</label><div class="pick" id="cOwner"></div></div>'+
+   '<div class="r2"><div class="f"><label for="cIns">'+T("보험 만기일","Страховка до","Insurance until")+'</label><input id="cIns" type="date"></div><div class="f"><label for="cInsp">'+T("정기검사 기한","Техосмотр до","Inspection due")+'</label><input id="cInsp" type="date"></div></div>'+
+   '<div class="r2"><div class="f"><label for="cTire">'+T("타이어 규격","Размер шин","Tire size")+'</label><input id="cTire" maxlength="24" placeholder="215/55R17"></div><div class="f"><label for="cOil">'+T("엔진오일 규격","Масло","Oil spec")+'</label><input id="cOil" maxlength="24" placeholder="5W-30"></div></div>'+
+   '<div class="f"><label for="cMemo">'+T("메모","Заметка","Note")+'</label><input id="cMemo" maxlength="80" placeholder="'+T("보험사, 정비소 연락처 등","страховая, телефон сервиса…","insurer, garage phone…")+'"></div>'+btns("cDel")+'</form></div>'+
+  '<div class="back" id="drvM"><form class="modal" id="drvF" autocomplete="off"><div class="mh"><h3>🪪 '+T("드라이버 프로필","Профиль водителя","Driver profile")+'</h3></div>'+
+   '<div class="f"><label>'+T("아바타","Аватар","Avatar")+'</label><div class="pick" id="dAv"></div></div>'+
+   '<div class="r2"><div class="f"><label for="dName">'+T("이름","Имя","Name")+'</label><input id="dName" maxlength="16"></div><div class="f"><label for="dNick">'+T("닉네임","Позывной","Nickname")+'</label><input id="dNick" maxlength="20" placeholder="'+T("예: 새벽의 질주자","напр.: Ночной гонщик","e.g. Midnight Racer")+'"></div></div>'+
+   '<div class="f"><label>'+T("면허 종류","Категория прав","License class")+'</label><div class="pick" id="dLic"></div></div>'+
+   '<div class="r2"><div class="f"><label for="dLicD">'+T("면허 취득일","Права получены","License since")+'</label><input id="dLicD" type="date"></div><div class="f"><label for="dRen">'+T("갱신·적성검사 기한","Продлить до","Renew by")+'</label><input id="dRen" type="date"></div></div>'+
+   '<div class="f"><label>'+T("주 차량","Моя машина","Main car")+'</label><div class="pick" id="dCar"></div></div>'+
+   '<div class="f"><label for="dMotto">'+T("한마디","Девиз","Motto")+'</label><input id="dMotto" maxlength="40"></div>'+btns(null)+'</form></div>'+
+  '<div class="back" id="cycM"><form class="modal" id="cycF" autocomplete="off"><div class="mh"><h3 id="cycT"></h3></div><div class="note" style="margin:-4px 0 8px">'+T("둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함","Миссия появится по тому, что наступит раньше. Пусто = не следить","Whichever comes first triggers the mission. Empty = off")+'</div><div id="cycL"></div>'+
+   '<div class="btns"><button type="button" id="cycReset">'+T("기본값","По умолч.","Defaults")+'</button><button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div></form></div>'+
+  '<div class="back" id="menuM"><div class="modal menu"><div class="mh"><h3>⚙️ '+T("설정","Настройки","Settings")+'</h3><button class="ibtn" data-close>✕</button></div><div id="menuBody"></div></div></div>';
+  bindModals();
 }
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   const q=s=>e.target.closest(s);
   const cl=q("[data-close]");if(cl){cl.closest(".back").classList.remove("show");return}
-  if(e.target.classList.contains("back")){e.target.classList.remove("show");return}
-  if(!SESS||!SESS.me)return;
+  if(e.target.classList&&e.target.classList.contains("back")){if(e.target.id==="drvM"&&SESS&&!SESS.me){showStart("driver")}e.target.classList.remove("show");return}
+  if(!SESS||!SESS.me||e.target.closest(".start"))return;
   let x;
   if(x=q("[data-tab]")){V.tab=x.dataset.tab;ls.set("gar-tab",V.tab);V.sel=-1;render();scrollTo({top:0});return}
   if(x=q("[data-car]")){V.car=x.dataset.car;V.sel=-1;render();return}
@@ -644,186 +695,211 @@ document.addEventListener("click",e=>{
 $("pitBtn").addEventListener("click",()=>{if(!cars().length)openCar(null);else openPit(null,"fuel")});
 $("menuBtn").addEventListener("click",openMenu);
 
-/* ---------- pit stop ---------- */
 let P={id:null,kind:"fuel",car:null,cat:"엔진오일",arm:false};
+let C={key:null,body:"sedan",color:COLORS[0],fuel:"휘발유",owner:"",arm:false,photo:null,newPhoto:null,dropPhoto:false};
+let D={key:null,av:"😎",lic:"",car:""};
+let cycCar=null;
 function pitKind(k){P.kind=k;[...$("pitKind").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("pitSvc").classList.toggle("hide",k!=="service");$("pLitW").style.visibility=k==="fuel"?"":"hidden";
-  const ev=isEV(P.car);$("pitKind").children[0].textContent=ev?"충전":"주유";$("pitT").textContent=k==="fuel"?(ev?"⚡ 충전":"⛽ 주유"):"🔧 정비";$("pLitL").textContent=ev?"kWh (선택)":"리터 (선택)"}
-function pitCar(c){P.car=c;$("pitCar").innerHTML=cars().map(x=>'<button type="button" data-pc="'+esc(x.key)+'" class="'+(x.key===c?"on":"")+'">'+esc(x.name)+'</button>').join("");const o=odoNow(c);$("pOdo").placeholder=o?"마지막 "+num(o.odo):"예: 85,000";pitKind(P.kind)}
-function pitCats(){$("pitCats").innerHTML=SVC.map(([e,n])=>'<button type="button" data-pk="'+n+'" class="'+(n===P.cat?"on":"")+'">'+e+" "+n+'</button>').join("")}
+  const ev=isEV(P.car);$("pitKind").children[0].textContent=fuelWord(P.car);$("pitT").textContent=k==="fuel"?(ev?"⚡ ":"⛽ ")+fuelWord(P.car):"🔧 "+T("정비","Сервис","Service");$("pLitL").textContent=ev?T("kWh (선택)","кВт·ч (необяз.)","kWh (optional)"):T("리터 (선택)","Литры (необяз.)","Liters (optional)")}
+function pitCar(c){P.car=c;$("pitCar").innerHTML=cars().map(x=>'<button type="button" data-pc="'+esc(x.key)+'" class="'+(x.key===c?"on":"")+'">'+esc(x.name)+'</button>').join("");const o=odoNow(c);$("pOdo").placeholder=o?T("마지막 ","Было ","Last ")+num(o.odo):"85,000";pitKind(P.kind)}
+function pitCats(){$("pitCats").innerHTML=SVC.map(([e,n])=>'<button type="button" data-pk="'+n+'" class="'+(n===P.cat?"on":"")+'">'+e+" "+catN(n)+'</button>').join("")}
 function openPit(id,kind,cat,car){const r=id?RECS.get(id):null,x=r?lg(r):null;P.id=r?r.id:null;P.cat=x&&x.cat?x.cat:(cat||"엔진오일");P.kind=x?x.kind:(kind||"fuel");
   pitCar(x?x.car:(car||(V.car&&V.car!=="all"?V.car:curCar())));pitCats();
   $("pAmt").value=x&&x.amount?num(x.amount):"";$("pLit").value=x&&x.liters?x.liters:"";$("pOdo").value=x&&x.odo?num(x.odo):"";$("pMemo").value=x?x.memo||"":"";$("pDate").value=x?x.date:today();
-  P.arm=false;$("pDel").className="del"+(r?"":" hide");$("pDel").textContent="삭제";$("pitM").classList.add("show")}
-$("pitKind").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pitKind(b.dataset.k)});
-$("pitCar").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(b)pitCar(b.dataset.pc)});
-$("pitCats").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b){P.cat=b.dataset.pk;pitCats()}});
-["pAmt","pOdo"].forEach(i=>$(i).addEventListener("input",()=>fmtIn($(i))));
-$("pitF").addEventListener("submit",e=>{e.preventDefault();const amount=numOf($("pAmt")),odo=numOf($("pOdo")),liters=Number(String($("pLit").value).replace(/[^\d.]/g,""))||0;
-  if(!amount&&!odo){$("pAmt").focus();return}
-  const prev=P.id?RECS.get(P.id):null,me=SESS.me,lv0=lvOf(xpOf(me)),st0=P.kind==="service"?status(P.car,P.cat).lv:null;
-  put({id:prev?prev.id:"car"+uid(),type:"log",car:P.car,date:$("pDate").value||today(),by:prev?prev.by:me,createdAt:prev?prev.createdAt:0,
-    data:{kind:P.kind,amount,liters:P.kind==="fuel"?liters:0,odo,cat:P.kind==="service"?P.cat:"",memo:$("pMemo").value.trim()}});
-  $("pitM").classList.remove("show");
-  if(prev){toast("수정했어요");return}
-  const gain=P.kind==="service"?25+(TRACK.includes(P.cat)?15:0):10,lv1=lvOf(xpOf(me));
-  if(P.kind==="service"&&TRACK.includes(P.cat))fx("MISSION<br>PASSED",EMO[P.cat]+" "+P.cat+" 완료","+"+(gain+(odo?5:0))+" XP",st0==="due"||st0==="soon");
-  else{toast((P.kind==="fuel"?(isEV(P.car)?"⚡ 충전":"⛽ 주유"):"🔧 정비")+" 기록 · +"+(gain+(odo?5:0))+" XP");buzz(20)}
-  if(lv1>lv0)setTimeout(()=>{const r=rankOf(lv1);fx("LEVEL "+lv1,r[1]+" · "+r[2],"LEVEL UP!",true,"lv")},P.kind==="service"?1900:300)});
-$("pDel").addEventListener("click",()=>{if(!P.id)return;if(!P.arm){P.arm=true;$("pDel").classList.add("arm");$("pDel").textContent="한 번 더";return}remove(P.id);$("pitM").classList.remove("show");toast("삭제했어요")});
+  P.arm=false;$("pDel").className="del"+(r?"":" hide");$("pDel").textContent=T("삭제","Удалить","Delete");$("pitM").classList.add("show")}
 function fx(t,s,x,big,cls){const f=$("fx");f.innerHTML='<div class="t '+(cls||"")+'">'+t+'</div><div class="s">'+esc(s)+'</div><div class="x">'+esc(x)+'</div>';f.classList.add("show");buzz(big?[30,60,30,60,90]:[20,40,20]);clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove("show"),1700)}
 $("fx").addEventListener("click",()=>$("fx").classList.remove("show"));
 
-/* ---------- car modal ---------- */
-let C={key:null,body:"sedan",color:COLORS[0],fuel:"휘발유",owner:"",arm:false};
 function carPicks(){
-  $("cBody").innerHTML=BODIES.map(([k,n])=>'<button type="button" data-cb="'+k+'" class="'+(C.body===k?"on":"")+'">'+n+'</button>').join("");
+  $("cBody").innerHTML=BODIES().map(([k,n])=>'<button type="button" data-cb="'+k+'" class="'+(C.body===k?"on":"")+'">'+n+'</button>').join("");
   $("cColor").innerHTML=COLORS.map(c=>'<button type="button" class="sw'+(C.color===c?" on":"")+'" data-cc="'+c+'" style="background:'+c+'"></button>').join("")+'<input type="color" id="cCustom" value="'+C.color+'" style="width:34px;height:34px;padding:0;border:0;background:none">';
-  $("cFuel").innerHTML=FUELS.map(f=>'<button type="button" data-cf="'+f+'" class="'+(C.fuel===f?"on":"")+'">'+f+'</button>').join("");
-  $("cOwner").innerHTML=drivers().map(d=>'<button type="button" data-co="'+esc(d.key)+'" class="'+(C.owner===d.key?"on":"")+'">'+(d.avatar||"")+" "+esc(d.name)+'</button>').join("")}
-function openCar(key){const c=key?carOf(key):null;C={key:c?c.key:null,body:c&&c.body||"sedan",color:c&&c.color||COLORS[0],fuel:c&&c.fuel||"휘발유",owner:c&&c.owner||SESS.me,arm:false};
-  $("carT").textContent=c?"🔧 튜닝 · "+c.name:"🏁 새 차 등록";
+  $("cFuel").innerHTML=FUELS.map(f=>'<button type="button" data-cf="'+f+'" class="'+(C.fuel===f?"on":"")+'">'+fuelN(f)+'</button>').join("");
+  $("cOwner").innerHTML=drivers().map(d=>'<button type="button" data-co="'+esc(d.key)+'" class="'+(C.owner===d.key?"on":"")+'">'+(d.avatar||"")+" "+esc(d.name)+'</button>').join("");
+  const pv=C.newPhoto?C.newPhoto.url:(!C.dropPhoto&&C.key?photoSrc(carOf(C.key)):null);
+  $("cPv").style.backgroundImage=pv?'url("'+pv+'")':"";$("cPv").textContent=pv?"":"🚗";$("cPhDel").classList.toggle("hide",!pv)}
+function openCar(key){const c=key?carOf(key):null;C={key:c?c.key:null,body:c&&c.body||"sedan",color:c&&c.color||COLORS[0],fuel:c&&c.fuel||"휘발유",owner:c&&c.owner||SESS.me,arm:false,photo:c&&c.photo||"",newPhoto:null,dropPhoto:false};
+  $("carT").textContent=c?"🔧 "+T("튜닝","Тюнинг","Tune")+" · "+c.name:"🏁 "+T("새 차 등록","Новая машина","New car");
   [["cName","name"],["cModel","model"],["cYear","year"],["cPlate","plate"],["cIns","insExp"],["cInsp","inspDue"],["cTire","tire"],["cOil","oil"],["cMemo","memo"]].forEach(([i,f])=>$(i).value=c&&c[f]||"");
-  $("cDel").className="del"+(c?"":" hide");$("cDel").textContent="삭제";carPicks();$("carM").classList.add("show")}
-$("carF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.cb){C.body=b.dataset.cb;carPicks()}else if(b.dataset.cc){C.color=b.dataset.cc;carPicks()}else if(b.dataset.cf){C.fuel=b.dataset.cf;carPicks()}else if(b.dataset.co){C.owner=b.dataset.co;carPicks()}});
-$("carF").addEventListener("input",e=>{if(e.target.id==="cCustom"){C.color=e.target.value}});
-$("carF").addEventListener("submit",e=>{e.preventDefault();const name=$("cName").value.trim()||$("cModel").value.trim();if(!name){$("cName").focus();return}
-  const key=C.key||"c"+uid(),prev=RECS.get("carinfo-"+key);
-  put({id:"carinfo-"+key,type:"car",car:key,date:today(),createdAt:prev?prev.createdAt:0,by:prev?prev.by:SESS.me,
-    data:{name,model:$("cModel").value.trim(),year:$("cYear").value.trim(),plate:$("cPlate").value.trim(),body:C.body,color:C.color,fuel:C.fuel,owner:C.owner,insExp:$("cIns").value,inspDue:$("cInsp").value,tire:$("cTire").value.trim(),oil:$("cOil").value.trim(),memo:$("cMemo").value.trim()}});
-  V.car=key;$("carM").classList.remove("show");if(!C.key)fx("NEW RIDE",name+" 입고 완료","GARAGE +1",true);else toast("튜닝 완료 🔧")});
-$("cDel").addEventListener("click",()=>{if(!C.key)return;const L=all("log").filter(r=>r.car===C.key);
-  if(!C.arm){C.arm=true;$("cDel").classList.add("arm");$("cDel").textContent=L.length?"기록 "+L.length+"건도 삭제":"한 번 더";return}
-  L.forEach(r=>remove(r.id));if(RECS.has("carcfg-"+C.key))remove("carcfg-"+C.key);if(RECS.has("carinfo-"+C.key))remove("carinfo-"+C.key);
-  V.car=null;$("carM").classList.remove("show");toast("차량을 삭제했어요")});
-
-/* ---------- driver modal ---------- */
-let D={key:null,av:"😎",lic:"",car:""};
+  $("cDel").className="del"+(c?"":" hide");$("cDel").textContent=T("삭제","Удалить","Delete");carPicks();$("carM").classList.add("show")}
+async function savePhoto(key){
+  if(C.dropPhoto&&!C.newPhoto){if(C.photo&&C.photo!=="local"&&SESS.mode==="cloud")sbc().storage.from("car-photos").remove([C.photo]);ls.del(phKey(key));return""}
+  if(!C.newPhoto)return C.photo;
+  if(SESS.mode==="cloud"){const path=SESS.garageId+"/"+key+"-"+Date.now()+".jpg";
+    const{error}=await sbc().storage.from("car-photos").upload(path,C.newPhoto.blob,{contentType:"image/jpeg",upsert:true});
+    if(error){toast(T("사진을 올리지 못했어요","Не удалось загрузить фото","Photo upload failed"));return C.photo}
+    if(C.photo&&C.photo!=="local")sbc().storage.from("car-photos").remove([C.photo]);
+    PHU[path]={url:C.newPhoto.url,exp:Date.now()+36e5};return path}
+  if(!ls.set(phKey(key),C.newPhoto.url)){toast(T("사진이 너무 커요","Фото слишком большое","Photo too large"));return C.photo}
+  return"local"}
 function drvPicks(){$("dAv").innerHTML=AVS.map(a=>'<button type="button" data-da="'+a+'" class="'+(D.av===a?"on":"")+'" style="font-size:22px;padding:5px 8px">'+a+'</button>').join("");
-  $("dLic").innerHTML=LICS.map(l=>'<button type="button" data-dl="'+l+'" class="'+(D.lic===l?"on":"")+'">'+l+'</button>').join("");
-  $("dCar").innerHTML=cars().map(c=>'<button type="button" data-dc="'+esc(c.key)+'" class="'+(D.car===c.key?"on":"")+'">'+esc(c.name)+'</button>').join("")||'<span class="note">등록된 차가 없어요</span>'}
+  $("dLic").innerHTML=LICS.map(l=>'<button type="button" data-dl="'+l+'" class="'+(D.lic===l?"on":"")+'">'+licN(l)+'</button>').join("");
+  $("dCar").innerHTML=cars().map(c=>'<button type="button" data-dc="'+esc(c.key)+'" class="'+(D.car===c.key?"on":"")+'">'+esc(c.name)+'</button>').join("")||'<span class="note">-</span>'}
 function openDrv(key,onDone){const d=drvOf(key);D={key,av:d&&d.avatar||"😎",lic:d&&d.lic||"",car:d&&d.car||"",done:onDone};
-  $("dName").value=d&&!d.virtual?d.name||"":d&&d.virtual?d.name:"";$("dNick").value=d&&d.nick||"";$("dLicD").value=d&&d.licDate||"";$("dRen").value=d&&d.renew||"";$("dMotto").value=d&&d.motto||"";
+  $("dName").value=d?d.name||"":"";$("dNick").value=d&&d.nick||"";$("dLicD").value=d&&d.licDate||"";$("dRen").value=d&&d.renew||"";$("dMotto").value=d&&d.motto||"";
   drvPicks();$("drvM").classList.add("show")}
-$("drvF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.da){D.av=b.dataset.da;drvPicks()}else if(b.dataset.dl){D.lic=b.dataset.dl;drvPicks()}else if(b.dataset.dc){D.car=D.car===b.dataset.dc?"":b.dataset.dc;drvPicks()}});
-$("drvF").addEventListener("submit",e=>{e.preventDefault();const name=$("dName").value.trim();if(!name){$("dName").focus();return}const prev=RECS.get("driver-"+D.key);
-  put({id:"driver-"+D.key,type:"driver",car:D.key,date:today(),by:D.key,createdAt:prev?prev.createdAt:0,data:{name,nick:$("dNick").value.trim(),avatar:D.av,lic:D.lic,licDate:$("dLicD").value,renew:$("dRen").value,car:D.car,motto:$("dMotto").value.trim()}});
-  $("drvM").classList.remove("show");V.drv=D.key;toast("프로필 저장 🪪");if(D.done)D.done(D.key)});
+function cycDraw(get){$("cycL").innerHTML=TRACK.map(c=>{const[k,m]=get(c);return'<div class="cyc"><span>'+EMO[c]+" "+catN(c)+'</span><input data-ck2="'+c+'" inputmode="numeric" value="'+(k?num(k):"")+'" placeholder="-"><small>km</small><input data-cm="'+c+'" inputmode="numeric" value="'+(m||"")+'" placeholder="-"><small>'+T("개월","мес","mo")+'</small></div>'}).join("")}
+function openCyc(car){cycCar=car;$("cycT").textContent="⚙ "+T("교체 주기","Интервалы","Intervals")+" · "+(carOf(car)||{}).name;cycDraw(c=>intv(car,c));$("cycM").classList.add("show")}
 
-/* ---------- cycles ---------- */
-let cycCar=null;
-function cycDraw(get){$("cycL").innerHTML=TRACK.map(c=>{const[k,m]=get(c);return'<div class="cyc"><span>'+EMO[c]+" "+c+'</span><input data-ck2="'+c+'" inputmode="numeric" value="'+(k?num(k):"")+'" placeholder="-"><small>km</small><input data-cm="'+c+'" inputmode="numeric" value="'+(m||"")+'" placeholder="-"><small>개월</small></div>'}).join("")}
-function openCyc(car){cycCar=car;$("cycT").textContent="⚙ 교체 주기 · "+(carOf(car)||{}).name;cycDraw(c=>intv(car,c));$("cycM").classList.add("show")}
-$("cycL").addEventListener("input",e=>{if(e.target.dataset.ck2)fmtIn(e.target)});
-$("cycReset").addEventListener("click",()=>cycDraw(c=>DEF[c]));
-$("cycF").addEventListener("submit",e=>{e.preventDefault();const o={};TRACK.forEach(c=>{o[c]=[numOf($("cycL").querySelector('[data-ck2="'+c+'"]')),Math.round(numOf($("cycL").querySelector('[data-cm="'+c+'"]')))]});
-  const prev=RECS.get("carcfg-"+cycCar);put({id:"carcfg-"+cycCar,type:"cfg",car:cycCar,date:today(),createdAt:prev?prev.createdAt:0,data:o});$("cycM").classList.remove("show");toast("교체 주기를 저장했어요")});
+function bindModals(){
+  $("pitKind").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pitKind(b.dataset.k)});
+  $("pitCar").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(b)pitCar(b.dataset.pc)});
+  $("pitCats").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b){P.cat=b.dataset.pk;pitCats()}});
+  ["pAmt","pOdo"].forEach(i=>$(i).addEventListener("input",()=>fmtIn($(i))));
+  $("pitF").addEventListener("submit",e=>{e.preventDefault();const amount=numOf($("pAmt")),odo=numOf($("pOdo")),liters=Number(String($("pLit").value).replace(",",".").replace(/[^\d.]/g,""))||0;
+    if(!amount&&!odo){$("pAmt").focus();return}
+    const prev=P.id?RECS.get(P.id):null,me=SESS.me,lv0=lvOf(xpOf(me));
+    put({id:prev?prev.id:"car"+uid(),type:"log",car:P.car,date:$("pDate").value||today(),by:prev?prev.by:me,createdAt:prev?prev.createdAt:0,
+      data:{kind:P.kind,amount,liters:P.kind==="fuel"?liters:0,odo,cat:P.kind==="service"?P.cat:"",memo:$("pMemo").value.trim()}});
+    $("pitM").classList.remove("show");
+    if(prev){toast(T("수정했어요","Изменено","Updated"));return}
+    const gain=(P.kind==="service"?25+(TRACK.includes(P.cat)?15:0):10)+(odo?5:0),lv1=lvOf(xpOf(me));
+    if(P.kind==="service"&&TRACK.includes(P.cat))fx("MISSION<br>PASSED",EMO[P.cat]+" "+catN(P.cat),"+"+gain+" XP",true);
+    else{toast((P.kind==="fuel"?fuelWord(P.car):T("정비","Сервис","Service"))+" · +"+gain+" XP");buzz(20)}
+    if(lv1>lv0)setTimeout(()=>{const r=rankOf(lv1);fx("LEVEL "+lv1,r[1]+" · "+r[2],"LEVEL UP!",true,"lv")},P.kind==="service"?1900:300)});
+  $("pDel").addEventListener("click",()=>{if(!P.id)return;if(!P.arm){P.arm=true;$("pDel").classList.add("arm");$("pDel").textContent=T("한 번 더","Ещё раз","Tap again");return}remove(P.id);$("pitM").classList.remove("show");toast(T("삭제했어요","Удалено","Deleted"))});
+  $("carF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.cb){C.body=b.dataset.cb;carPicks()}else if(b.dataset.cc){C.color=b.dataset.cc;carPicks()}else if(b.dataset.cf){C.fuel=b.dataset.cf;carPicks()}else if(b.dataset.co){C.owner=b.dataset.co;carPicks()}
+    else if(b.id==="cPhPick"){$("phFile").value="";$("phFile").click()}else if(b.id==="cPhDel"){C.newPhoto=null;C.dropPhoto=true;carPicks()}});
+  $("carF").addEventListener("input",e=>{if(e.target.id==="cCustom")C.color=e.target.value});
+  $("carF").addEventListener("submit",async e=>{e.preventDefault();const name=$("cName").value.trim()||$("cModel").value.trim();if(!name){$("cName").focus();return}
+    const key=C.key||"c"+uid(),prev=RECS.get("carinfo-"+key),go=e.submitter||$("carF").querySelector(".go");go.disabled=true;
+    const photo=await savePhoto(key);go.disabled=false;
+    put({id:"carinfo-"+key,type:"car",car:key,date:today(),createdAt:prev?prev.createdAt:0,by:prev?prev.by:SESS.me,
+      data:{name,model:$("cModel").value.trim(),year:$("cYear").value.trim(),plate:$("cPlate").value.trim(),body:C.body,color:C.color,fuel:C.fuel,owner:C.owner,insExp:$("cIns").value,inspDue:$("cInsp").value,tire:$("cTire").value.trim(),oil:$("cOil").value.trim(),memo:$("cMemo").value.trim(),photo}});
+    V.car=key;$("carM").classList.remove("show");if(!C.key)fx("NEW RIDE",name,"GARAGE +1",true);else toast(T("튜닝 완료 🔧","Тюнинг готов 🔧","Tuned up 🔧"))});
+  $("cDel").addEventListener("click",()=>{if(!C.key)return;const L=all("log").filter(r=>r.car===C.key);
+    if(!C.arm){C.arm=true;$("cDel").classList.add("arm");$("cDel").textContent=L.length?T("기록 "+L.length+"건도 삭제","+ "+L.length+" записей","+ "+L.length+" records"):T("한 번 더","Ещё раз","Tap again");return}
+    L.forEach(r=>remove(r.id));if(RECS.has("carcfg-"+C.key))remove("carcfg-"+C.key);if(RECS.has("carinfo-"+C.key))remove("carinfo-"+C.key);
+    if(C.photo&&C.photo!=="local"&&SESS.mode==="cloud")sbc().storage.from("car-photos").remove([C.photo]);ls.del(phKey(C.key));
+    V.car=null;$("carM").classList.remove("show");toast(T("차량을 삭제했어요","Машина удалена","Car deleted"))});
+  $("drvF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.da){D.av=b.dataset.da;drvPicks()}else if(b.dataset.dl){D.lic=b.dataset.dl;drvPicks()}else if(b.dataset.dc){D.car=D.car===b.dataset.dc?"":b.dataset.dc;drvPicks()}});
+  $("drvF").addEventListener("submit",e=>{e.preventDefault();const name=$("dName").value.trim();if(!name){$("dName").focus();return}const prev=RECS.get("driver-"+D.key);
+    put({id:"driver-"+D.key,type:"driver",car:D.key,date:today(),by:D.key,createdAt:prev?prev.createdAt:0,data:{name,nick:$("dNick").value.trim(),avatar:D.av,lic:D.lic,licDate:$("dLicD").value,renew:$("dRen").value,car:D.car,motto:$("dMotto").value.trim()}});
+    $("drvM").classList.remove("show");V.drv=D.key;toast("🪪 "+T("저장했어요","Сохранено","Saved"));if(D.done)D.done(D.key)});
+  $("cycL").addEventListener("input",e=>{if(e.target.dataset.ck2)fmtIn(e.target)});
+  $("cycReset").addEventListener("click",()=>cycDraw(c=>DEF[c]));
+  $("cycF").addEventListener("submit",e=>{e.preventDefault();const o={};TRACK.forEach(c=>{o[c]=[numOf($("cycL").querySelector('[data-ck2="'+c+'"]')),Math.round(numOf($("cycL").querySelector('[data-cm="'+c+'"]')))]});
+    const prev=RECS.get("carcfg-"+cycCar);put({id:"carcfg-"+cycCar,type:"cfg",car:cycCar,date:today(),createdAt:prev?prev.createdAt:0,data:o});$("cycM").classList.remove("show");toast(T("저장했어요","Сохранено","Saved"))});
+  $("menuBody").addEventListener("click",menuClick);
+}
+$("phFile").addEventListener("change",async()=>{const f=$("phFile").files[0];if(!f)return;
+  try{const local=SESS.mode!=="cloud";C.newPhoto=await shrink(f,local?720:1280,local?.72:.82);C.dropPhoto=false;carPicks()}catch(e){toast(T("사진을 열 수 없어요","Не удалось открыть фото","Can't open photo"))}});
 
 /* ---------- menu ---------- */
-async function openMenu(){
-  const me=drvOf(SESS.me),modeN={cloud:"☁️ 클라우드 계정",sheets:"📗 구글 시트",demo:"🎮 체험 모드"}[SESS.mode];
+function setLang(l){LANG=l;ls.set("gar-lang",l);document.documentElement.lang=l;buildModals()}
+function openMenu(){
+  const me=drvOf(SESS.me),modeN={cloud:"☁️ "+T("클라우드 계정","Облачный аккаунт","Cloud account"),sheets:"📗 Google Sheets",demo:"🎮 "+T("체험 모드","Демо","Demo")}[SESS.mode];
   let inv="";
-  if(SESS.mode==="cloud"){inv='<div class="card"><div class="h">초대 코드 <span class="en">CREW</span></div><div class="code" id="invCode">······</div><div class="note" style="margin-top:8px">가족에게 이 코드를 알려 주면 같은 차고에 들어올 수 있어요.</div></div>';
-    sbc().from("garages").select("invite_code,name").eq("id",SESS.garageId).single().then(({data})=>{if(data&&$("invCode"))$("invCode").textContent=data.invite_code})}
-  $("menuBody").innerHTML=
-   '<div class="note" style="margin-bottom:6px">'+modeN+(SESS.email?" · "+esc(SESS.email):"")+(SESS.mode==="sheets"?" · 시트 연결됨":"")+'</div>'+inv+
-   '<button class="it" data-m="name">🏠 차고 이름 <span class="note" style="margin-left:auto">'+esc(SESS.garageName||"")+'</span></button>'+
-   '<button class="it" data-m="me">🪪 내 프로필 <span class="note" style="margin-left:auto">'+esc(me?me.name:"")+'</span></button>'+
-   (SESS.mode!=="cloud"?'<button class="it" data-m="who">🔁 드라이버 바꾸기</button>':"")+
-   '<button class="it" data-m="csv">📤 기록 내보내기 (CSV)</button>'+
-   '<button class="it" data-m="sync">🔄 지금 동기화</button>'+
-   '<button class="it" data-m="out" style="color:var(--orange)">🚪 '+(SESS.mode==="demo"?"체험 끝내기":"로그아웃 / 연결 해제")+'</button>'+
-   '<div class="note" style="margin-top:12px;text-align:center">GARAGE v1.0</div>';
+  if(SESS.mode==="cloud"){inv='<div class="card"><div class="h">'+T("초대 코드","Код приглашения","Invite code")+' <span class="en">CREW</span></div><div class="code" id="invCode">······</div><div class="note" style="margin-top:8px">'+T("가족에게 이 코드를 알려 주면 같은 차고에 들어올 수 있어요.","Отправьте код семье — они войдут в этот же гараж.","Share this code so family can join this garage.")+'</div></div>';
+    sbc().from("garages").select("invite_code").eq("id",SESS.garageId).single().then(({data})=>{if(data&&$("invCode"))$("invCode").textContent=data.invite_code})}
+  $("menuBody").innerHTML='<div class="note" style="margin-bottom:6px">'+modeN+(SESS.email?" · "+esc(SESS.email):"")+'</div>'+inv+
+   '<div class="langs" style="justify-content:flex-start;margin:12px 0 4px">'+[["ko","한국어"],["ru","Русский"],["en","English"]].map(([k,n])=>'<button data-lang="'+k+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("")+'</div>'+
+   '<button class="it" data-m="name">🏠 '+T("차고 이름","Название гаража","Garage name")+' <span class="note" style="margin-left:auto">'+esc(SESS.garageName||"")+'</span></button>'+
+   '<button class="it" data-m="me">🪪 '+T("내 프로필","Мой профиль","My profile")+' <span class="note" style="margin-left:auto">'+esc(me?me.name:"")+'</span></button>'+
+   (SESS.mode!=="cloud"?'<button class="it" data-m="who">🔁 '+T("드라이버 바꾸기","Сменить водителя","Switch driver")+'</button>':"")+
+   '<button class="it" data-m="csv">📤 '+T("기록 내보내기 (CSV)","Экспорт записей (CSV)","Export records (CSV)")+'</button>'+
+   '<button class="it" data-m="sync">🔄 '+T("지금 동기화","Синхронизировать","Sync now")+'</button>'+
+   '<button class="it" data-m="out" style="color:var(--orange)">🚪 '+(SESS.mode==="demo"?T("체험 끝내기","Выйти из демо","Exit demo"):T("로그아웃","Выйти","Log out"))+'</button>'+
+   '<div class="note" style="margin-top:12px;text-align:center">REDLINE v'+CFG.VERSION+'</div>';
   $("menuM").classList.add("show")}
-$("menuBody").addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
-  if(m==="name"){const n=prompt("차고 이름",SESS.garageName||"");if(n==null)return;SESS.garageName=n.trim().slice(0,24);saveSess();if(SESS.mode==="cloud")await sbc().from("garages").update({name:SESS.garageName}).eq("id",SESS.garageId);$("menuM").classList.remove("show");render();return}
+async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setLang(lb.dataset.lang);render();openMenu();return}
+  const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
+  if(m==="name"){const n=prompt(T("차고 이름","Название гаража","Garage name"),SESS.garageName||"");if(n==null)return;SESS.garageName=n.trim().slice(0,24);saveSess();if(SESS.mode==="cloud")await sbc().from("garages").update({name:SESS.garageName}).eq("id",SESS.garageId);$("menuM").classList.remove("show");render();return}
   $("menuM").classList.remove("show");
   if(m==="me")openDrv(SESS.me);
   if(m==="who"){SESS.me="";saveSess();showStart("driver")}
-  if(m==="sync"){toast("동기화 중…");await refresh();toast(online?"최신 상태예요":"연결할 수 없어요")}
-  if(m==="csv"){const rows=[["날짜","차량","구분","항목","금액","리터/kWh","주행거리","메모","기록자"]].concat(logs("all").map(x=>[x.date,(carOf(x.car)||{}).name||x.car,x.kind==="fuel"?"주유":"정비",x.cat||"",x.amount,x.liters||"",x.odo||"",x.memo||"",(drvOf(x.by)||{}).name||x.by]));
-    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="garage-"+today()+".csv";a.click()}
-  if(m==="out"){if(OUT.length&&!confirm("아직 업로드되지 않은 기록 "+OUT.length+"건이 있어요. 그래도 나갈까요?"))return;
+  if(m==="sync"){toast("🔄");await refresh();toast(online?T("최신 상태예요","Всё актуально","Up to date"):T("연결할 수 없어요","Нет связи","Can't connect"))}
+  if(m==="csv"){const rows=[[T("날짜","Дата","Date"),T("차량","Машина","Car"),T("구분","Тип","Type"),T("항목","Пункт","Item"),T("금액","Сумма","Amount"),"L/kWh","km",T("메모","Заметка","Note"),T("기록자","Кто","By")]].concat(logs("all").map(x=>[x.date,(carOf(x.car)||{}).name||x.car,x.kind==="fuel"?fuelWord(x.car):T("정비","Сервис","Service"),x.cat?catN(x.cat):"",x.amount,x.liters||"",x.odo||"",x.memo||"",(drvOf(x.by)||{}).name||x.by]));
+    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="redline-"+today()+".csv";a.click()}
+  if(m==="out"){if(OUT.length&&!confirm(T("업로드 안 된 기록 "+OUT.length+"건이 있어요. 나갈까요?","Не отправлено записей: "+OUT.length+". Всё равно выйти?",OUT.length+" records not uploaded yet. Log out anyway?")))return;
     if(SESS.mode==="cloud")try{await sbc().auth.signOut()}catch(err){}
     if(SESS.mode==="demo"){ls.del("gar-demo");demoMem=null}
-    SESS=null;ls.del("gar-sess");RECS=new Map();OUT=[];showStart()}
-});
+    SESS=null;ls.del("gar-sess");RECS=new Map();OUT=[];showStart()}}
 
 /* ---------- start / onboarding ---------- */
 function showStart(step){$("start").classList.add("show");$("tabs").classList.add("hide");$("app").classList.add("hide");renderStart(step||"title")}
 function hideStart(){$("start").classList.remove("show");$("tabs").classList.remove("hide");$("app").classList.remove("hide")}
+const TACHO='<svg class="tacho" viewBox="0 0 200 110"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#19e6d4"/><stop offset=".6" stop-color="#ffd23f"/><stop offset=".8" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff1744"/></linearGradient></defs>'+
+  '<path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/><path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="url(#tg)" stroke-width="12" stroke-dasharray="4 3"/>'+
+  '<path d="M156,43 A80,80 0 0 1 180,100" fill="none" stroke="#ff1744" stroke-width="12" style="filter:drop-shadow(0 0 6px #ff1744)"/>'+
+  '<line x1="100" y1="100" x2="166" y2="56" stroke="#fff" stroke-width="4" stroke-linecap="round" style="transform-origin:100px 100px;animation:needle 1.6s ease-in-out infinite alternate"/><circle cx="100" cy="100" r="8" fill="#fff"/>'+
+  '<style>@keyframes needle{from{transform:rotate(-120deg)}to{transform:rotate(4deg)}}</style></svg>';
 let stErr="";
-function renderStart(step){const s=$("startIn");const logo='<div class="big-logo">GAR<br>AGE</div><div class="tag">우리 차 관리</div>';
-  if(step==="title"){s.innerHTML=logo+'<button class="press" id="pressBtn">PRESS START</button>';$("pressBtn").onclick=()=>renderStart("mode");return}
-  if(step==="mode"){s.innerHTML=logo+'<div class="panel"><div class="h">시작 방법 <span class="en">SELECT MODE</span></div>'+
-    (cloudOn()?'<button class="mode" data-st="cloud"><span class="e">☁️</span><span><b>계정으로 시작</b><small>이메일 가입 · 가족과 초대 코드로 함께</small></span></button>':"")+
-    '<button class="mode" data-st="sheets"><span class="e">📗</span><span><b>구글 시트 연결</b><small>내 구글 드라이브에 저장 · 무료</small></span></button>'+
-    '<button class="mode" data-st="demo"><span class="e">🎮</span><span><b>체험하기</b><small>예시 데이터로 둘러보기 · 휴대폰에만 저장</small></span></button></div>';return}
-  if(step==="sheets"){s.innerHTML=logo+'<form class="panel" id="shF"><div class="h">📗 구글 시트 연결</div>'+
-    '<div class="f"><label>Apps Script 웹 앱 URL</label><input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(ls.get("gar-lasturl",""))+'"></div>'+
-    '<div class="f"><label>비밀번호</label><input id="shKey" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
-    '<div class="btns"><button type="button" data-st="mode">뒤로</button><button class="go">연결</button></div></form>';
-    $("shF").onsubmit=async e=>{e.preventDefault();const url=$("shUrl").value.trim(),key=$("shKey").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)){stErr="URL을 확인해 주세요";renderStart("sheets");return}
-      stErr="";$("shF").querySelector(".err").textContent="확인 중…";SESS={mode:"sheets",url,key,me:"",garageName:"우리 차고"};
-      try{await Sheets.load();ls.set("gar-lasturl",url);saveSess();openStore();await refresh();renderStart("driver")}catch(err){SESS=null;stErr=String(err.message)==="auth"?"비밀번호가 맞지 않아요":"연결하지 못했어요";renderStart("sheets")}};return}
-  if(step==="cloud"){s.innerHTML=logo+'<form class="panel" id="clF"><div class="h">☁️ 계정</div>'+
-    '<div class="f"><label>이메일</label><input id="clE" type="email" autocomplete="email"></div><div class="f"><label>비밀번호 (6자 이상)</label><input id="clP" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
-    '<div class="btns"><button type="button" id="clUp">가입</button><button class="go">로그인</button></div><div class="btns" style="margin-top:6px"><button type="button" data-st="mode">뒤로</button></div></form>';
-    const go=async up=>{const email=$("clE").value.trim(),password=$("clP").value;if(!email||password.length<6){stErr="이메일과 6자 이상 비밀번호를 입력해 주세요";renderStart("cloud");return}
-      $("clF").querySelector(".err").textContent="확인 중…";
-      const r=up?await sbc().auth.signUp({email,password}):await sbc().auth.signInWithPassword({email,password});
-      if(r.error){stErr=up?"가입하지 못했어요: "+r.error.message:"이메일 또는 비밀번호가 맞지 않아요";renderStart("cloud");return}
-      if(!r.data.session){stErr="메일함에서 인증 링크를 누른 뒤 로그인해 주세요";renderStart("cloud");return}
+function renderStart(step){const s=$("startIn");
+  const langs='<div class="langs">'+[["ko","한국어"],["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("")+'</div>';
+  const logo=langs+'<div class="big-logo">RED<br>LINE</div>'+TACHO+'<div class="tag">'+T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")+'</div>';
+  if(step==="title"){s.innerHTML=logo+'<button class="press" data-st="mode">PRESS START</button>';return}
+  if(step==="mode"){s.innerHTML=logo+'<div class="panel"><div class="h">'+T("시작 방법","Как начать","How to start")+' <span class="en">SELECT MODE</span></div>'+
+    (cloudOn()?'<button class="mode" data-st="cloud"><span class="e">☁️</span><span><b>'+T("계정으로 시작","Войти в аккаунт","Sign in")+'</b><small>'+T("이메일 가입 · 가족과 초대 코드로 함께","Email · семья по коду приглашения","Email · family joins with an invite code")+'</small></span></button>':"")+
+    '<button class="mode" data-st="sheets"><span class="e">📗</span><span><b>'+T("구글 시트 연결","Google Таблица","Google Sheets")+'</b><small>'+T("내 구글 드라이브에 저장","Данные в вашем Google Диске","Data stays in your Google Drive")+'</small></span></button>'+
+    '<button class="mode" data-st="demo"><span class="e">🎮</span><span><b>'+T("체험하기","Демо","Try demo")+'</b><small>'+T("예시 데이터로 둘러보기","Посмотреть на примере","Explore with sample data")+'</small></span></button></div>';return}
+  if(step==="sheets"){s.innerHTML=logo+'<form class="panel" id="shF"><div class="h">📗 Google Sheets</div>'+
+    '<div class="f"><label>Apps Script URL</label><input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(ls.get("gar-lasturl",""))+'"></div>'+
+    '<div class="f"><label>'+T("비밀번호","Пароль","Password")+'</label><input id="shKey" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
+    '<div class="btns"><button type="button" data-st="mode">'+T("뒤로","Назад","Back")+'</button><button class="go">'+T("연결","Подключить","Connect")+'</button></div></form>';
+    $("shF").onsubmit=async e=>{e.preventDefault();const url=$("shUrl").value.trim(),key=$("shKey").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)){stErr=T("URL을 확인해 주세요","Проверьте URL","Check the URL");renderStart("sheets");return}
+      stErr="";$("shF").querySelector(".err").textContent="…";SESS={mode:"sheets",url,key,me:"",garageName:T("우리 차고","Наш гараж","Our garage")};
+      try{await Sheets.load();ls.set("gar-lasturl",url);saveSess();openStore();await refresh();renderStart("driver")}catch(err){SESS=null;stErr=String(err.message)==="auth"?T("비밀번호가 맞지 않아요","Неверный пароль","Wrong password"):T("연결하지 못했어요","Не удалось подключиться","Couldn't connect");renderStart("sheets")}};return}
+  if(step==="cloud"){s.innerHTML=logo+'<form class="panel" id="clF"><div class="h">☁️ '+T("계정","Аккаунт","Account")+'</div>'+
+    '<div class="f"><label>Email</label><input id="clE" type="email" autocomplete="email"></div><div class="f"><label>'+T("비밀번호 (6자 이상)","Пароль (от 6 символов)","Password (6+ chars)")+'</label><input id="clP" type="password" autocomplete="current-password"></div><div class="err">'+esc(stErr)+'</div>'+
+    '<div class="btns"><button type="button" id="clUp">'+T("가입","Регистрация","Sign up")+'</button><button class="go">'+T("로그인","Войти","Log in")+'</button></div><div class="btns" style="margin-top:6px"><button type="button" data-st="mode">'+T("뒤로","Назад","Back")+'</button></div></form>';
+    const go=async up=>{const email=$("clE").value.trim(),password=$("clP").value;if(!email||password.length<6){stErr=T("이메일과 6자 이상 비밀번호를 입력해 주세요","Введите email и пароль от 6 символов","Enter email and a 6+ char password");renderStart("cloud");return}
+      $("clF").querySelector(".err").textContent="…";
+      const r=up?await sbc().auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sbc().auth.signInWithPassword({email,password});
+      if(r.error){stErr=up?T("가입하지 못했어요: ","Ошибка регистрации: ","Sign-up failed: ")+r.error.message:T("이메일 또는 비밀번호가 맞지 않아요","Неверный email или пароль","Wrong email or password");renderStart("cloud");return}
+      if(!r.data.session){stErr=T("메일함에서 인증 링크를 누른 뒤 로그인해 주세요","Подтвердите email по ссылке в письме и войдите","Confirm your email via the link, then log in");renderStart("cloud");return}
       stErr="";cloudGarages(r.data.user)};
     $("clF").onsubmit=e=>{e.preventDefault();go(false)};$("clUp").onclick=()=>go(true);return}
-  if(step==="driver"){const ds=drivers();s.innerHTML=logo+'<div class="panel"><div class="h">드라이버 선택 <span class="en">SELECT DRIVER</span></div><div class="dsel">'+
+  if(step==="driver"){const ds=drivers();s.innerHTML=logo+'<div class="panel"><div class="h">'+T("드라이버 선택","Выбор водителя","Select driver")+' <span class="en">SELECT DRIVER</span></div><div class="dsel">'+
     ds.map(d=>'<button data-pickdrv="'+esc(d.key)+'"><div class="av">'+(d.avatar||"😎")+'</div><b>'+esc(d.name)+'</b><div class="note">LV '+lvOf(xpOf(d.key))+'</div></button>').join("")+
-    '<button data-pickdrv="new"><div class="av" style="background:rgba(255,255,255,.08)">＋</div><b>새 드라이버</b></button></div></div>';return}
+    '<button data-pickdrv="new"><div class="av" style="background:rgba(255,255,255,.08)">＋</div><b>'+T("새 드라이버","Новый водитель","New driver")+'</b></button></div></div>';return}
 }
-$("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-pickdrv],[data-gact]");if(!b)return;
-  if(b.dataset.st){stErr="";if(b.dataset.st==="demo"){SESS={mode:"demo",me:"",garageName:"체험 차고"};saveSess();openStore();refresh().then(()=>renderStart("driver"));return}renderStart(b.dataset.st);return}
-  if(b.dataset.pickdrv){const k=b.dataset.pickdrv;if(k==="new"){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv("d"+uid(),key=>enter(key));return}
-    const d=drvOf(k);if(d&&d.virtual){openDrv(k,key=>enter(key));hideStart();$("app").classList.add("hide");return}enter(k)}
+$("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-pickdrv],[data-slang]");if(!b)return;
+  if(b.dataset.slang){setLang(b.dataset.slang);renderStart(b.dataset.step);return}
+  if(b.dataset.st){stErr="";if(b.dataset.st==="demo"){SESS={mode:"demo",me:"",garageName:T("체험 차고","Демо-гараж","Demo garage")};saveSess();openStore();refresh().then(()=>renderStart("driver"));return}renderStart(b.dataset.st);return}
+  if(b.dataset.pickdrv){const k=b.dataset.pickdrv;
+    if(k==="new"||(drvOf(k)||{}).virtual){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv(k==="new"?"d"+uid():k,key=>enter(key));return}
+    enter(k)}
 });
-$("drvM").addEventListener("click",e=>{if(e.target===$("drvM")&&!SESS.me)showStart("driver")});
 function enter(key){SESS.me=key;saveSess();hideStart();V.drv=null;render();if(!cars().length)setTimeout(()=>openCar(null),300)}
 async function cloudGarages(user){
   const{data}=await sbc().rpc("my_garages");const gs=data||[];const s=$("startIn");
-  s.innerHTML='<div class="big-logo">GAR<br>AGE</div><div class="panel"><div class="h">내 차고 <span class="en">GARAGES</span></div>'+
-   gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>'+g.members+'명</small></span></button>').join("")+
-   '<div class="f" style="margin-top:14px"><label>새 차고 만들기</label><input id="gNew" placeholder="예: 우리집 차고" maxlength="24"></div><div class="btns" style="margin-top:4px"><button class="go" data-gact="new">＋ 만들기</button></div>'+
-   '<div class="f" style="margin-top:14px"><label>초대 코드로 참여</label><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"></div><div class="btns" style="margin-top:4px"><button data-gact="join">참여하기</button></div><div class="err" id="gErr"></div></div>';
+  s.innerHTML='<div class="big-logo" style="font-size:64px">RED<br>LINE</div><div class="panel"><div class="h">'+T("내 차고","Мои гаражи","My garages")+' <span class="en">GARAGES</span></div>'+
+   gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>👥 '+g.members+'</small></span></button>').join("")+
+   '<div class="f" style="margin-top:14px"><label>'+T("새 차고 만들기","Создать гараж","Create a garage")+'</label><input id="gNew" placeholder="'+T("예: 우리집 차고","напр.: Семейный гараж","e.g. Family garage")+'" maxlength="24"></div><div class="btns" style="margin-top:4px"><button class="go" data-gact="new">＋ '+T("만들기","Создать","Create")+'</button></div>'+
+   '<div class="f" style="margin-top:14px"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"></div><div class="btns" style="margin-top:4px"><button data-gact="join">'+T("참여하기","Войти","Join")+'</button></div><div class="err" id="gErr"></div></div>';
   s.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
     if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
-    if(b.dataset.gact==="new"){const n=$("gNew").value.trim()||"우리 차고";const r=await sbc().rpc("create_garage",{p_name:n});if(r.error){$("gErr").textContent="만들지 못했어요";return}g=r.data}
-    if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent="코드를 확인해 주세요";return}g=r.data}
+    if(b.dataset.gact==="new"){const r=await sbc().rpc("create_garage",{p_name:$("gNew").value.trim()||T("우리 차고","Наш гараж","Our garage")});if(r.error){$("gErr").textContent="Error";return}g=r.data}
+    if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent=T("코드를 확인해 주세요","Проверьте код","Check the code");return}g=r.data}
     if(!g)return;s.onclick=null;SESS={mode:"cloud",garageId:g.id,garageName:g.name,me:user.id,email:user.email};saveSess();openStore();await refresh();
-    if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");SESS.me="";openDrv(user.id,k=>enter(k));SESS.me=user.id;return}
+    if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv(user.id,k=>enter(k));return}
     enter(user.id)};
 }
 
 /* ---------- demo data ---------- */
 function seedDemo(){const now=Date.now(),R=[];let n=0;const rec=(type,car,date,by,data,id)=>R.push({id:id||"d"+(n++),type,car,date,by,data,createdAt:now-1e6+n,updatedAt:now});
-  rec("driver","jun",today(),"jun",{name:"준호",nick:"새벽의 질주자",avatar:"😎",lic:"1종 보통",licDate:"2012-03-15",renew:dsOf(new Date(Date.now()+40*864e5)),car:"k5",motto:"안전운전이 최고의 튜닝"},"driver-jun");
-  rec("driver","min",today(),"min",{name:"지민",nick:"레이 마스터",avatar:"🦊",lic:"2종 보통",licDate:"2018-07-02",renew:"2028-07-02",car:"ray",motto:"주차는 한 번에"},"driver-min");
-  rec("car","k5",today(),"jun",{name:"K5",model:"기아 K5",year:"2019",plate:"12가 3456",body:"sedan",color:"#f4f5f7",fuel:"휘발유",owner:"jun",insExp:dsOf(new Date(Date.now()+21*864e5)),inspDue:"2027-05-10",tire:"215/55R17",oil:"5W-30"},"carinfo-k5");
-  rec("car","ray",today(),"min",{name:"레이",model:"기아 레이",year:"2012",plate:"34나 7890",body:"compact",color:"#7fd8be",fuel:"휘발유",owner:"min",insExp:"2027-03-02",inspDue:dsOf(new Date(Date.now()-5*864e5)),tire:"155/70R14",oil:"5W-30"},"carinfo-ray");
-  const day=d=>dsOf(new Date(Date.now()-d*864e5));
-  let o1=84200,o2=61300;
-  for(let d=240;d>=2;d-=9){o1+=Math.round(380+Math.random()*120);rec("log","k5",day(d),"jun",{kind:"fuel",amount:Math.round((52000+Math.random()*16000)/100)*100,liters:+(33+Math.random()*9).toFixed(1),odo:o1,cat:"",memo:Math.random()<.3?"셀프주유":""})}
+  const ru=LANG==="ru",en=LANG==="en";
+  const A=ru?"Денис":en?"Alex":"준호",B=ru?"Аня":en?"Mia":"지민";
+  rec("driver","jun",today(),"jun",{name:A,nick:T("새벽의 질주자","Ночной гонщик","Midnight Racer"),avatar:"😎",lic:"1종 보통",licDate:"2012-03-15",renew:dsOf(new Date(Date.now()+40*864e5)),car:"k5",motto:T("안전운전이 최고의 튜닝","Безопасность — лучший тюнинг","Safety is the best mod")},"driver-jun");
+  rec("driver","min",today(),"min",{name:B,nick:T("레이 마스터","Королева парковки","Parking Queen"),avatar:"🦊",lic:"2종 보통",licDate:"2018-07-02",renew:"2028-07-02",car:"ray",motto:T("주차는 한 번에","Паркуюсь с первого раза","One-shot parking")},"driver-min");
+  rec("car","k5",today(),"jun",{name:T("화이트 볼트","Белая молния","White Bolt"),model:"Kia K5",year:"2019",plate:"12가 3456",body:"sedan",color:"#f4f5f7",fuel:"휘발유",owner:"jun",insExp:dsOf(new Date(Date.now()+21*864e5)),inspDue:"2027-05-10",tire:"215/55R17",oil:"5W-30"},"carinfo-k5");
+  rec("car","ray",today(),"min",{name:T("민트 박스","Мятный кубик","Mint Box"),model:"Kia Ray",year:"2012",plate:"34나 7890",body:"compact",color:"#7fd8be",fuel:"휘발유",owner:"min",insExp:"2027-03-02",inspDue:dsOf(new Date(Date.now()-5*864e5)),tire:"155/70R14",oil:"5W-30"},"carinfo-ray");
+  const day=d=>dsOf(new Date(Date.now()-d*864e5));let o1=84200,o2=61300;
+  for(let d=240;d>=2;d-=9){o1+=Math.round(380+Math.random()*120);rec("log","k5",day(d),"jun",{kind:"fuel",amount:Math.round((52000+Math.random()*16000)/100)*100,liters:+(33+Math.random()*9).toFixed(1),odo:o1,cat:"",memo:""})}
   for(let d=236;d>=4;d-=12){o2+=Math.round(260+Math.random()*90);rec("log","ray",day(d),"min",{kind:"fuel",amount:Math.round((38000+Math.random()*9000)/100)*100,liters:+(22+Math.random()*6).toFixed(1),odo:o2,cat:"",memo:""})}
-  rec("log","k5",day(200),"jun",{kind:"service",amount:89000,liters:0,odo:84900,cat:"엔진오일",memo:"합성유"});
+  rec("log","k5",day(200),"jun",{kind:"service",amount:89000,liters:0,odo:84900,cat:"엔진오일",memo:""});
   rec("log","k5",day(150),"jun",{kind:"service",amount:25000,liters:0,odo:86100,cat:"에어컨필터",memo:""});
-  rec("log","k5",day(60),"jun",{kind:"service",amount:15000,liters:0,odo:0,cat:"세차",memo:"손세차"});
-  rec("log","k5",day(30),"jun",{kind:"service",amount:15000,liters:0,odo:0,cat:"세차",memo:""});
+  rec("log","k5",day(60),"jun",{kind:"service",amount:15000,liters:0,odo:0,cat:"세차",memo:""});
   rec("log","ray",day(230),"min",{kind:"service",amount:62000,liters:0,odo:61400,cat:"엔진오일",memo:""});
-  rec("log","ray",day(95),"min",{kind:"service",amount:340000,liters:0,odo:64000,cat:"타이어",memo:"타이어 4개"});
+  rec("log","ray",day(95),"min",{kind:"service",amount:340000,liters:0,odo:64000,cat:"타이어",memo:""});
   rec("log","ray",day(40),"min",{kind:"service",amount:18000,liters:0,odo:0,cat:"와이퍼",memo:""});
   rec("cfg","ray",today(),"min",Object.assign({},DEF,{"엔진오일":[7000,12]}),"carcfg-ray");
   return R}
 
 /* ---------- boot ---------- */
 (async function boot(){
+  document.documentElement.lang=LANG;buildModals();
   if(!SESS){showStart();return}
   if(SESS.mode==="cloud"){if(!cloudOn()){SESS=null;showStart();return}const{data}=await sbc().auth.getSession();if(!data.session){SESS=null;ls.del("gar-sess");showStart("cloud");return}}
   openStore();
@@ -831,6 +907,7 @@ function seedDemo(){const now=Date.now(),R=[];let n=0;const rec=(type,car,date,b
   hideStart();render();refresh();
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
 </script>
 </body>
 </html>
