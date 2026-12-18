@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.5"
+  VERSION: "1.5.1"
 };
 
 /* ---------- utils ---------- */
@@ -362,28 +362,28 @@ function rDriver(v){
 function buildModals(){
   const btns=(del)=>'<div class="btns">'+(del?'<button type="button" class="del" id="'+del+'">'+T("삭제","Удалить","Delete")+'</button>':"")+'<button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div>';
   $("modals").innerHTML=
-  '<div class="back" id="pitM"><form class="modal" id="pitF" autocomplete="off"><div class="mh"><h3 id="pitT"></h3><div class="seg" id="pitKind" style="flex:0 0 11rem"><button type="button" data-k="fuel" class="on"></button><button type="button" data-k="service">'+T("정비","Сервис","Service")+'</button></div></div>'+
+  '<div class="back" id="pitM"><form novalidate class="modal" id="pitF" autocomplete="off"><div class="mh"><h3 id="pitT"></h3><div class="seg" id="pitKind" style="flex:0 0 11rem"><button type="button" data-k="fuel" class="on"></button><button type="button" data-k="service">'+T("정비","Сервис","Service")+'</button></div></div>'+
    '<div class="f"><div class="pick" id="pitCar"></div></div><div id="pitSvc" class="f hide"><label>'+T("항목","Что сделали","Item")+'</label><div class="pick" id="pitCats"></div></div>'+
    '<div class="r2"><div class="f"><label for="pAmt">'+T("금액 (원)","Сумма (₩)","Amount (₩)")+'</label><input id="pAmt" class="bigin" inputmode="numeric" placeholder="0"></div><div class="f" id="pLitW"><label for="pLit" id="pLitL"></label><input id="pLit" inputmode="decimal" placeholder="35.2"></div></div>'+
    '<div class="r2"><div class="f"><label for="pOdo">'+T("주행거리 km (선택)","Пробег, км (необяз.)","Odometer km (optional)")+'</label><input id="pOdo" inputmode="numeric"></div><div class="f"><label for="pDate">'+T("날짜","Дата","Date")+'</label><input id="pDate" type="date"></div></div>'+
    '<div class="f"><label for="pMemo">'+T("메모 (선택)","Заметка (необяз.)","Note (optional)")+'</label><input id="pMemo" maxlength="60" placeholder="'+T("예: 셀프주유, 타이어 4개","напр.: самообслуживание, 4 шины","e.g. self-service, 4 tires")+'"></div>'+btns("pDel")+'</form></div>'+
-  '<div class="back" id="carM"><form class="modal" id="carF" autocomplete="off"><div class="mh"><h3 id="carT"></h3></div>'+
+  '<div class="back" id="carM"><form novalidate class="modal" id="carF" autocomplete="off"><div class="mh"><h3 id="carT"></h3></div>'+
    '<div class="f"><label>'+T("사진","Фото","Photo")+'</label><div class="phbox"><div class="pv" id="cPv">🚗</div><button type="button" id="cPhPick">📷 '+T("사진 선택","Выбрать фото","Choose photo")+'</button><button type="button" id="cPhDel" class="hide">✕</button></div></div>'+
    '<div class="r2"><div class="f"><label for="cName">'+T("이름","Имя машины","Name")+'</label><input id="cName" maxlength="20" placeholder="'+T("예: 우리 레이","напр.: Белая молния","e.g. White Bolt")+'"></div><div class="f"><label for="cModel">'+T("모델","Модель","Model")+'</label><input id="cModel" maxlength="30" placeholder="Kia Ray"></div></div>'+
    '<div class="r2"><div class="f"><label for="cYear">'+T("연식","Год","Year")+'</label><input id="cYear" inputmode="numeric" maxlength="4" placeholder="2020"></div><div class="f"><label for="cPlate">'+T("번호판","Номер","Plate")+'</label><input id="cPlate" maxlength="14" placeholder="12가 3456"></div></div>'+
    '<div class="f"><label>'+T("차종","Кузов","Body")+'</label><div class="pick" id="cBody"></div></div><div class="f"><label>'+T("색상","Цвет","Color")+'</label><div class="pick" id="cColor"></div></div>'+
    '<div class="f"><label>'+T("연료","Топливо","Fuel")+'</label><div class="pick" id="cFuel"></div></div><div class="f"><label>'+T("주 운전자","Основной водитель","Main driver")+'</label><div class="pick" id="cOwner"></div></div>'+
-   '<div class="r2"><div class="f"><label for="cIns">'+T("보험 만기일","Страховка до","Insurance until")+'</label><input id="cIns" type="date"></div><div class="f"><label for="cInsp">'+T("정기검사 기한","Техосмотр до","Inspection due")+'</label><input id="cInsp" type="date"></div></div>'+
+   '<div class="r2"><div class="f"><label for="cIns">'+T("보험 만기일","Страховка до","Insurance until")+'</label><div class="dw" data-ph="'+T("","дд.мм.гггг","dd.mm.yyyy")+'"><input id="cIns" type="date" required></div></div><div class="f"><label for="cInsp">'+T("정기검사 기한","Техосмотр до","Inspection due")+'</label><div class="dw" data-ph="'+T("","дд.мм.гггг","dd.mm.yyyy")+'"><input id="cInsp" type="date" required></div></div></div>'+
    '<div class="r2"><div class="f"><label for="cTire">'+T("타이어 규격","Размер шин","Tire size")+'</label><input id="cTire" maxlength="24" placeholder="215/55R17"></div><div class="f"><label for="cOil">'+T("엔진오일 규격","Масло","Oil spec")+'</label><input id="cOil" maxlength="24" placeholder="5W-30"></div></div>'+
    '<div class="f"><label for="cMemo">'+T("메모","Заметка","Note")+'</label><input id="cMemo" maxlength="80" placeholder="'+T("보험사, 정비소 연락처 등","страховая, телефон сервиса…","insurer, garage phone…")+'"></div>'+btns("cDel")+'</form></div>'+
-  '<div class="back" id="drvM"><form class="modal" id="drvF" autocomplete="off"><div class="mh"><h3>🪪 '+T("드라이버 프로필","Профиль водителя","Driver profile")+'</h3></div>'+
+  '<div class="back" id="drvM"><form novalidate class="modal" id="drvF" autocomplete="off"><div class="mh"><h3>🪪 '+T("드라이버 프로필","Профиль водителя","Driver profile")+'</h3></div>'+
    '<div class="f"><label>'+T("아바타","Аватар","Avatar")+'</label><div class="pick" id="dAv"></div></div>'+
    '<div class="r2"><div class="f"><label for="dName">'+T("이름","Имя","Name")+'</label><input id="dName" maxlength="16"></div><div class="f"><label for="dNick">'+T("닉네임","Позывной","Nickname")+'</label><input id="dNick" maxlength="20" placeholder="'+T("예: 새벽의 질주자","напр.: Ночной гонщик","e.g. Midnight Racer")+'"></div></div>'+
    '<div class="f"><label>'+T("면허 종류","Категория прав","License class")+'</label><div class="pick" id="dLic"></div></div>'+
-   '<div class="r2"><div class="f"><label for="dLicD">'+T("면허 취득일","Права получены","License since")+'</label><input id="dLicD" type="date"></div><div class="f"><label for="dRen">'+T("갱신·적성검사 기한","Продлить до","Renew by")+'</label><input id="dRen" type="date"></div></div>'+
+   '<div class="r2"><div class="f"><label for="dLicD">'+T("면허 취득일","Права получены","License since")+'</label><div class="dw" data-ph="'+T("","дд.мм.гггг","dd.mm.yyyy")+'"><input id="dLicD" type="date" required></div></div><div class="f"><label for="dRen">'+T("갱신·적성검사 기한","Продлить до","Renew by")+'</label><div class="dw" data-ph="'+T("","дд.мм.гггг","dd.mm.yyyy")+'"><input id="dRen" type="date" required></div></div></div>'+
    '<div class="f"><label>'+T("주 차량","Моя машина","Main car")+'</label><div class="pick" id="dCar"></div></div>'+
    '<div class="f"><label for="dMotto">'+T("한마디","Девиз","Motto")+'</label><input id="dMotto" maxlength="40"></div>'+btns(null)+'</form></div>'+
-  '<div class="back" id="cycM"><form class="modal" id="cycF" autocomplete="off"><div class="mh"><h3 id="cycT"></h3></div><div class="note" style="margin:-4px 0 8px">'+T("둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함","Миссия появится по тому, что наступит раньше. Пусто = не следить","Whichever comes first triggers the mission. Empty = off")+'</div><div id="cycL"></div>'+
+  '<div class="back" id="cycM"><form novalidate class="modal" id="cycF" autocomplete="off"><div class="mh"><h3 id="cycT"></h3></div><div class="note" style="margin:-4px 0 8px">'+T("둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함","Миссия появится по тому, что наступит раньше. Пусто = не следить","Whichever comes first triggers the mission. Empty = off")+'</div><div id="cycL"></div>'+
    '<div class="btns"><button type="button" id="cycReset">'+T("기본값","По умолч.","Defaults")+'</button><button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div></form></div>'+
   '<div class="back" id="menuM"><div class="modal menu"><div class="mh"><h3>⚙️ '+T("설정","Настройки","Settings")+'</h3><button class="ibtn" data-close>✕</button></div><div id="menuBody"></div></div></div>';
   bindModals();
@@ -554,7 +554,7 @@ function paintLangs(step){$("sLangs").innerHTML=[["ru","RU"],["en","EN"]].map(([
 function placeLockup(){const st=$("start"),lk=$("lockup"),p=$("authp");if(!lk||!p)return;
   if(!st.classList.contains("up")){lk.style.top="";lk.style.transform="";return}
   const top=$("sLangs").offsetTop+$("sLangs").offsetHeight+14,bottom=p.offsetTop-18,avail=bottom-top,h=lk.offsetHeight||1;
-  const sc=Math.max(.45,Math.min(1.3,avail/h));lk.style.top=Math.round(top+(avail-h*sc)/2)+"px";lk.style.transform="translateY(0) scale("+sc.toFixed(3)+")"}
+  const lg=lk.querySelector(".big-logo"),lw=lg?lg.scrollWidth:1,W=$("start").clientWidth-28,sc=Math.max(.45,Math.min(1.15,avail/h,W/lw));lk.style.top=Math.round(top+(avail-h*sc)/2)+"px";lk.style.transform="translateY(0) scale("+sc.toFixed(3)+")"}
 window.addEventListener("resize",()=>requestAnimationFrame(placeLockup));
 function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");requestAnimationFrame(()=>requestAnimationFrame(placeLockup));
   if(step==="intro"){st.classList.remove("up");p.innerHTML="";clearTimeout(introT);introT=setTimeout(()=>renderStart("auth"),2600);return}
