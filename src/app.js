@@ -594,6 +594,7 @@ async function doAuth(){
   $("auGo").disabled=false;
   if(r.error){const m=String(r.error.message||"");
     return err(/confirm/i.test(m)?T("메일함의 인증 링크를 먼저 눌러 주세요","Сначала подтвердите email по ссылке в письме","Please confirm your email first")
+      :/signups?.*disabled|not allowed/i.test(m)?T("","Регистрация временно закрыта. Попробуйте позже","Sign-ups are closed for now. Try again later")
       :/registered|exists/i.test(m)?T("이미 가입된 이메일이에요. 로그인해 주세요","Этот email уже зарегистрирован — войдите","Email already registered — log in")
       :authMode==="signup"?T("가입하지 못했어요: ","Ошибка регистрации: ","Sign-up failed: ")+m:T("이메일 또는 비밀번호가 맞지 않아요","Неверный email или пароль","Wrong email or password"))}
   if(!r.data.session){authMode="login";ls.set("gar-authmode","login");stErr=T("메일함의 인증 링크를 누른 뒤 로그인해 주세요","Подтвердите email по ссылке в письме и войдите","Confirm your email via the link, then log in");renderStart("auth");return}
