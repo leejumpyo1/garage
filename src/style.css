@@ -299,3 +299,11 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 .dw input[type=date]:invalid::-webkit-datetime-edit{color:transparent}
 .dw:has(input:invalid)::after{content:attr(data-ph);position:absolute;left:12px;top:50%;transform:translateY(-50%);color:rgba(110,152,171,.7);font-size:15px;pointer-events:none}
 .dw{min-width:0}.dw input[type=date],.f input[type=date]{min-width:0;max-width:100%;display:block}.r2>.f{min-width:0}
+/* signup accent */
+.seg.wide button[data-am=signup].on{background:var(--m);color:#fff;box-shadow:0 0 14px rgba(255,61,129,.5)}
+#auF.su .btns .go{background:linear-gradient(90deg,var(--m),#ff8ab4);color:#fff;box-shadow:0 0 16px rgba(255,61,129,.45)}
+#auF.su .f input:focus{border-color:var(--m);box-shadow:0 0 0 1px var(--m),0 0 12px rgba(255,61,129,.3)}
+#auF.su .chk input:checked+.box{background:var(--m);box-shadow:0 0 10px rgba(255,61,129,.6)}
+/* sticky modal header with close */
+.mh{position:sticky;top:-14px;z-index:3;margin:-14px -14px 8px;padding:20px 14px 10px;background:linear-gradient(180deg,#06202e 80%,rgba(6,32,46,0))}
+.ibtn.x{flex:0 0 auto;font-size:16px;font-weight:700}
