@@ -1,6 +1,6 @@
 css=open('src/style.css').read();body=open('src/body.html').read();js=open('src/app.js').read()
 open('index.html','w').write('''<!DOCTYPE html>
-<html lang="ko">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
