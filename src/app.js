@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.6.4"
+  VERSION: "1.7"
 };
 
 /* ---------- utils ---------- */
@@ -222,7 +222,7 @@ function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image()
 const V={tab:ls.get("gar-tab","garage"),car:null,p:"month",cur:null,sel:-1,drv:null};
 function curCar(){const cs=cars();if(!cs.length)return null;if(V.car&&cs.some(c=>c.key===V.car))return V.car;const me=drvOf(SESS.me);const mine=(me&&me.car&&cs.find(c=>c.key===me.car))||cs.find(c=>c.owner===SESS.me)||cs[0];return mine.key}
 function carChips(sel,withAll){return'<div class="chips">'+cars().map(c=>'<button class="sk'+(c.key===sel?' on':'')+'" data-car="'+esc(c.key)+'"><span>'+esc(c.name)+'</span></button>').join("")+
-  (withAll?'<button class="sk'+(sel==="all"?' on':'')+'" data-car="all"><span>'+T("전체","Все","All")+'</span></button>':'<button class="sk add" data-addcar><span>＋ '+T("차량","Машина","Car")+'</span></button>')+'</div>'}
+  (withAll?'<button class="sk'+(sel==="all"?' on':'')+'" data-car="all"><span>'+T("전체","Все","All")+'</span></button>':'<button class="sk add plus" data-addcar aria-label="add car">＋</button>')+'</div>'}
 const ddTxt=d=>d<0?"D+"+(-d):d===0?"D-DAY":"D-"+d;
 const ddTag=d=>d==null?"":'<span class="dd '+(d<0?"r":d<=30?"o":"g")+'">'+ddTxt(d)+'</span>';
 function starsHTML(n){let s='<span class="stars">';for(let i=0;i<5;i++)s+='<span class="'+(i<n?"on":"off")+'">★</span>';return s+"</span>"}
@@ -538,12 +538,7 @@ async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setL
     SESS=null;clearSess();RECS=new Map();OUT=[];showStart("auth")}}
 
 /* ---------- start / onboarding ---------- */
-const TACHO='<svg class="tacho" viewBox="0 0 200 118"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#3ef2ff"/><stop offset=".62" stop-color="#3ef2ff"/><stop offset=".78" stop-color="#ffb020"/><stop offset="1" stop-color="#ff1744"/></linearGradient></defs>'+
-  '<path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="rgba(62,242,255,.12)" stroke-width="10"/><path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="url(#tg)" stroke-width="10" stroke-dasharray="3 3"/>'+
-  '<path d="M156,43 A80,80 0 0 1 180,100" fill="none" stroke="#ff1744" stroke-width="10" style="filter:drop-shadow(0 0 6px #ff1744)"/>'+
-  [0,1,2,3,4,5,6,7,8].map(i=>{const a=Math.PI*(1-i/8),x=100+64*Math.cos(a),y=100-64*Math.sin(a);return'<text x="'+x.toFixed(1)+'" y="'+(y+3).toFixed(1)+'" font-family="Orbitron,sans-serif" font-size="8" fill="'+(i>=7?"#ff3b4e":"#6e98ab")+'" text-anchor="middle">'+i+'</text>'}).join("")+
-  '<g class="needle"><line x1="100" y1="100" x2="100" y2="30" stroke="#fff" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #fff)"/></g><circle cx="100" cy="100" r="7" fill="#02060c" stroke="#3ef2ff" stroke-width="2"/>'+
-  '<text x="100" y="116" font-family="Orbitron,sans-serif" font-size="6.5" letter-spacing="2" fill="#6e98ab" text-anchor="middle">x1000 RPM</text></svg>';
+const TACHO='<svg class="tacho" viewBox="0 0 200 112"><path d="M18.0,100.0 A82,82 0 0 1 171.0,59.0" fill="none" stroke="#3ef2ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.6 6.6" style="filter:drop-shadow(0 0 3px #3ef2ff)"/><path d="M171.7,60.2 A82,82 0 0 1 182.0,100.0" fill="none" stroke="#ff2d4a" stroke-width="13" style="filter:drop-shadow(0 0 7px #ff2d4a)"/><g class="needle"><line x1="100" y1="100" x2="100" y2="21" stroke="#fff" stroke-width="5.5" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #fff)"/></g><circle cx="100" cy="100" r="10" fill="#02060c" stroke="#3ef2ff" stroke-width="3.5"/></svg>';
 let stErr="",authMode=ls.get("gar-authmode","login"),introT=null;
 function showStart(step){$("start").classList.add("show");$("tabs").classList.add("hide");$("app").classList.add("hide");renderStart(step||"intro")}
 function hideStart(){$("start").classList.remove("show");$("tabs").classList.remove("hide");$("app").classList.remove("hide")}

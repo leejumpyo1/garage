@@ -276,9 +276,9 @@ html[lang=ko] .tag{font-family:var(--ui);font-size:14px;letter-spacing:1px}
 .lockup .tacho{width:min(72vw,300px);margin-top:12px}
 
 .needle{transform-origin:100px 100px;transform:rotate(-90deg);animation:rev 2.2s cubic-bezier(.3,0,.2,1) .3s forwards}
-@keyframes rev{0%{transform:rotate(-90deg)}45%{transform:rotate(78deg)}60%{transform:rotate(70deg)}100%{transform:rotate(-8deg)}}
-.start.up .needle{animation:idle 2.4s ease-in-out infinite alternate;transform:rotate(-8deg)}
-@keyframes idle{from{transform:rotate(-12deg)}to{transform:rotate(-4deg)}}
+@keyframes rev{0%{transform:rotate(-90deg)}50%{transform:rotate(84deg)}68%{transform:rotate(60deg)}100%{transform:rotate(66deg)}}
+.start.up .needle{animation:idle 1.6s ease-in-out infinite alternate;transform:rotate(66deg)}
+@keyframes idle{from{transform:rotate(63deg)}to{transform:rotate(70deg)}}
 .authp{position:absolute;left:18px;right:18px;bottom:calc(18px + var(--safe-b));max-height:calc(100% - 200px);display:flex;flex-direction:column;opacity:0;transform:translateY(30px);pointer-events:none;transition:opacity .5s .55s,transform .5s .55s;max-width:420px;margin:0 auto;overflow:auto;scrollbar-width:none}
 .start.up .authp{opacity:1;transform:none;pointer-events:auto}
 .seg.wide{display:flex;margin-bottom:6px}.seg.wide button{flex:1;padding:11px;font-size:14px}
@@ -330,3 +330,5 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 .phbox .pv{font-family:var(--hud);font-size:9px;letter-spacing:1.5px;color:var(--sub)}
 .holo .np b{white-space:nowrap;font-size:clamp(18px,5.6vw,26px);letter-spacing:4px}.holo .np small{white-space:nowrap}
 #pitT .pcar{display:block;font-size:12px;font-weight:700;color:var(--c);margin-top:2px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}#pitT{min-width:0;line-height:1.1}
+
+.sk.plus{width:40px;padding:0;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--m),#ff7aa8);border-color:transparent;box-shadow:0 0 12px rgba(255,61,129,.45);display:grid;place-items:center}
