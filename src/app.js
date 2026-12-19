@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.7.1"
+  VERSION: "1.8"
 };
 
 /* ---------- utils ---------- */
@@ -537,6 +537,32 @@ async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setL
     if(SESS.mode==="demo"){ls.del("gar-demo");demoMem=null}
     SESS=null;clearSess();RECS=new Map();OUT=[];showStart("auth")}}
 
+/* ---------- engine sound (Web Audio, без файлов) ---------- */
+// 4 цилиндра: частота вспышек = обороты/30. Звук включается только после касания (правило браузеров).
+const ENG={ctx:null,on:ls.get("gar-sound","1")==="1",played:false,
+  init(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;this.ctx=new AC()}return this.ctx},
+  rev(){if(!this.on)return false;const c=this.init();if(!c)return false;if(c.state==="running"){this.pending=false;this.play();return true}
+    this.pending=true;c.resume().then(()=>{if(c.state==="running"&&this.pending){this.pending=false;this.play()}}).catch(()=>{});return true},
+  play(){const c=this.ctx,t=c.currentTime+0.02;this.played=true;
+    const out=c.createGain();out.gain.value=0.0001;const comp=c.createDynamicsCompressor();out.connect(comp);comp.connect(c.destination);
+    const lp=c.createBiquadFilter();lp.type="lowpass";lp.Q.value=4;lp.connect(out);
+    const ws=c.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cv[i]=Math.tanh(x*3.2)}ws.curve=cv;ws.connect(lp);
+    const mix=c.createGain();mix.gain.value=.5;mix.connect(ws);
+    const rpm=[[0,900],[.28,1300],[1.1,8000],[1.22,7600],[1.3,8000],[1.42,7700],[1.5,6100],[2.2,7400],[2.8,3000],[3.6,950]];
+    const mk=(type,mult,g,det)=>{const o=c.createOscillator();o.type=type;o.detune.value=det||0;const gg=c.createGain();gg.gain.value=g;o.connect(gg);gg.connect(mix);
+      o.frequency.setValueAtTime(rpm[0][1]/30*mult,t);rpm.slice(1).forEach(([dt,r])=>o.frequency.exponentialRampToValueAtTime(r/30*mult,t+dt));o.start(t);o.stop(t+4);return o};
+    mk("sawtooth",1,.55);mk("square",.5,.35);mk("sawtooth",2,.22,8);mk("triangle",4,.08,-6);
+    const nb=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const ns=c.createBufferSource();ns.buffer=nb;const bp=c.createBiquadFilter();bp.type="bandpass";bp.Q.value=.8;const ng=c.createGain();ng.gain.value=.12;ns.connect(bp);bp.connect(ng);ng.connect(lp);
+    bp.frequency.setValueAtTime(300,t);rpm.slice(1).forEach(([dt,r])=>bp.frequency.exponentialRampToValueAtTime(200+r*.35,t+dt));ns.start(t);ns.stop(t+4);
+    lp.frequency.setValueAtTime(500,t);rpm.slice(1).forEach(([dt,r])=>lp.frequency.exponentialRampToValueAtTime(400+r*.45,t+dt));
+    const G=out.gain;G.setValueAtTime(.0001,t);G.exponentialRampToValueAtTime(.35,t+.08);G.linearRampToValueAtTime(.42,t+1.1);
+    [1.16,1.26,1.36].forEach(x=>{G.linearRampToValueAtTime(.22,t+x);G.linearRampToValueAtTime(.42,t+x+.05)}); // отсечка
+    G.linearRampToValueAtTime(.3,t+1.5);G.linearRampToValueAtTime(.34,t+2.2);G.exponentialRampToValueAtTime(.12,t+2.9);G.exponentialRampToValueAtTime(.0001,t+3.8)},
+  toggle(){this.on=!this.on;ls.set("gar-sound",this.on?"1":"0");return this.on}};
+function revNeedle(){const n=document.querySelector("#start .needle");if(!n)return;n.classList.remove("again");void n.getBoundingClientRect();n.classList.add("again");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("again"),2300)}
+function revAll(){if(ENG.rev())revNeedle()}
+
 /* ---------- start / onboarding ---------- */
 const TACHO='<svg class="tacho" viewBox="0 0 200 112"><line x1="29.0" y1="100.0" x2="16.0" y2="100.0" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="23.2" y1="94.0" x2="16.3" y2="93.4" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="23.9" y1="88.0" x2="17.0" y2="86.9" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="25.1" y1="82.0" x2="18.3" y2="80.4" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="26.8" y1="76.2" x2="20.1" y2="74.0" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="34.4" y1="72.8" x2="22.4" y2="67.9" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="31.4" y1="65.0" x2="25.2" y2="61.9" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="34.3" y1="59.8" x2="28.4" y2="56.1" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="37.7" y1="54.7" x2="32.0" y2="50.6" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="41.4" y1="50.0" x2="36.1" y2="45.4" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="49.8" y1="49.8" x2="40.6" y2="40.6" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="50.0" y1="41.4" x2="45.4" y2="36.1" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="54.7" y1="37.7" x2="50.6" y2="32.0" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="59.8" y1="34.3" x2="56.1" y2="28.4" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="65.0" y1="31.4" x2="61.9" y2="25.2" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="72.8" y1="34.4" x2="67.9" y2="22.4" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="76.2" y1="26.8" x2="74.0" y2="20.1" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="82.0" y1="25.1" x2="80.4" y2="18.3" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="88.0" y1="23.9" x2="86.9" y2="17.0" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="94.0" y1="23.2" x2="93.4" y2="16.3" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="100.0" y1="29.0" x2="100.0" y2="16.0" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="106.0" y1="23.2" x2="106.6" y2="16.3" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="112.0" y1="23.9" x2="113.1" y2="17.0" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="118.0" y1="25.1" x2="119.6" y2="18.3" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="123.8" y1="26.8" x2="126.0" y2="20.1" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="127.2" y1="34.4" x2="132.1" y2="22.4" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="135.0" y1="31.4" x2="138.1" y2="25.2" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="140.2" y1="34.3" x2="143.9" y2="28.4" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="145.3" y1="37.7" x2="149.4" y2="32.0" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="150.0" y1="41.4" x2="154.6" y2="36.1" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="150.2" y1="49.8" x2="159.4" y2="40.6" stroke="#fff" stroke-width="3" stroke-opacity="1"/><line x1="158.6" y1="50.0" x2="163.9" y2="45.4" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="162.3" y1="54.7" x2="168.0" y2="50.6" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="165.7" y1="59.8" x2="171.6" y2="56.1" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="168.6" y1="65.0" x2="174.8" y2="61.9" stroke="#3ef2ff" stroke-width="1.3" stroke-opacity="0.8"/><line x1="165.6" y1="72.8" x2="177.6" y2="67.9" stroke="#ff2d4a" stroke-width="3" stroke-opacity="1"/><line x1="173.2" y1="76.2" x2="179.9" y2="74.0" stroke="#ff2d4a" stroke-width="1.3" stroke-opacity="0.8"/><line x1="174.9" y1="82.0" x2="181.7" y2="80.4" stroke="#ff2d4a" stroke-width="1.3" stroke-opacity="0.8"/><line x1="176.1" y1="88.0" x2="183.0" y2="86.9" stroke="#ff2d4a" stroke-width="1.3" stroke-opacity="0.8"/><line x1="176.8" y1="94.0" x2="183.7" y2="93.4" stroke="#ff2d4a" stroke-width="1.3" stroke-opacity="0.8"/><line x1="171.0" y1="100.0" x2="184.0" y2="100.0" stroke="#ff2d4a" stroke-width="3" stroke-opacity="1"/><path d="M180.8,66.5 A87.5,87.5 0 0 1 187.5,100.0" fill="none" stroke="#ff2d4a" stroke-width="4.5" style="filter:drop-shadow(0 0 5px #ff2d4a)"/><text x="41.0" y="104.5" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">0</text><text x="45.5" y="81.9" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">1</text><text x="58.3" y="62.8" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">2</text><text x="77.4" y="50.0" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">3</text><text x="100.0" y="45.5" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">4</text><text x="122.6" y="50.0" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">5</text><text x="141.7" y="62.8" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#fff">6</text><text x="154.5" y="81.9" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#ff2d4a">7</text><text x="159.0" y="104.5" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="700" font-size="12.5" fill="#ff2d4a">8</text><g class="needle"><line x1="100" y1="100" x2="100" y2="22" stroke="#fff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #fff)"/></g><circle cx="100" cy="100" r="9.5" fill="#02060c" stroke="#3ef2ff" stroke-width="3.2"/></svg>';
 let stErr="",authMode=ls.get("gar-authmode","login"),introT=null;
@@ -545,7 +571,7 @@ function hideStart(){$("start").classList.remove("show");$("tabs").classList.rem
 function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만 바꿈)
   const s=$("startIn");if($("lockup"))return;
   s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo">RED<i>LINE</i></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
-function paintLangs(step){$("sLangs").innerHTML=[["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("");
+function paintLangs(step){$("sLangs").innerHTML=[["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("")+'<button data-snd class="snd'+(ENG.on?" on":"")+'" aria-label="sound">'+(ENG.on?"🔊":"🔇")+'</button>';
   $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
 // 위쪽 빈 공간(언어 버튼 아래 ~ 폼 위)을 로고+타코미터로 꽉 채움
 function placeLockup(){const st=$("start"),lk=$("lockup"),p=$("authp");if(!lk||!p)return;
@@ -554,7 +580,7 @@ function placeLockup(){const st=$("start"),lk=$("lockup"),p=$("authp");if(!lk||!
   const lg=lk.querySelector(".big-logo"),lw=lg?lg.scrollWidth:1,W=$("start").clientWidth-28,sc=Math.max(.45,Math.min(1.15,avail/h,W/lw));lk.style.top=Math.round(top+(avail-h*sc)/2)+"px";lk.style.transform="translateY(0) scale("+sc.toFixed(3)+")"}
 window.addEventListener("resize",()=>requestAnimationFrame(placeLockup));
 function renderStart(step){shell();paintLangs(step);const p=$("authp"),st=$("start");requestAnimationFrame(()=>requestAnimationFrame(placeLockup));
-  if(step==="intro"){st.classList.remove("up");p.innerHTML="";clearTimeout(introT);introT=setTimeout(()=>renderStart("auth"),2600);return}
+  if(step==="intro"){st.classList.remove("up");p.innerHTML="";setTimeout(()=>{if(!ENG.played)ENG.rev()},300);clearTimeout(introT);introT=setTimeout(()=>renderStart("auth"),2600);return}
   st.classList.add("up");
   if(step==="auth"){
     p.innerHTML='<form id="auF" class="'+(authMode==="signup"?"su":"")+'" autocomplete="on"><div class="seg wide"><button type="button" data-am="login" class="'+(authMode==="login"?"on":"")+'">'+T("로그인","Войти","Log in")+'</button><button type="button" data-am="signup" class="'+(authMode==="signup"?"on":"")+'">'+T("회원가입","Регистрация","Sign up")+'</button></div>'+
@@ -618,7 +644,10 @@ async function cloudGarages(user,showList){
     if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent=T("코드를 확인해 주세요","Проверьте код","Check the code");return}g=r.data}
     if(!g)return;p.onclick=null;openGarage(user,g)};
 }
-$("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-pickdrv],[data-slang],[data-am]");if(!b)return;
+$("startIn").addEventListener("click",e=>{
+  if(e.target.closest("[data-snd]")){const on=ENG.toggle();const b=e.target.closest("[data-snd]");b.textContent=on?"🔊":"🔇";b.classList.toggle("on",on);if(on)revAll();else if(ENG.ctx)ENG.ctx.suspend();return}
+  if(e.target.closest(".tacho,.big-logo")){revAll();if(!$("start").classList.contains("up")){clearTimeout(introT);setTimeout(()=>renderStart("auth"),900)}return}
+  const b=e.target.closest("[data-st],[data-pickdrv],[data-slang],[data-am]");if(!b)return;
   if(b.dataset.slang){setLang(b.dataset.slang);renderStart(b.dataset.step==="intro"?"auth":b.dataset.step);return}
   if(b.dataset.am){authMode=b.dataset.am;ls.set("gar-authmode",authMode);stErr="";renderStart("auth");return}
   if(b.dataset.st){stErr="";clearTimeout(introT);if(b.dataset.st==="demo"){SESS={mode:"demo",me:"",garageName:T("체험 차고","Демо-гараж","Demo garage")};saveSess();openStore();refresh().then(()=>renderStart("driver"));return}renderStart(b.dataset.st);return}
@@ -626,7 +655,8 @@ $("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[d
     if(k==="new"||(drvOf(k)||{}).virtual){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");openDrv(k==="new"?"d"+uid():k,key=>enter(key));return}
     enter(k)}
 });
-$("start").addEventListener("click",e=>{if(!$("start").classList.contains("up")&&!e.target.closest("[data-slang]")){clearTimeout(introT);renderStart("auth")}});
+$("start").addEventListener("pointerdown",e=>{if(!ENG.played&&ENG.on&&!e.target.closest("[data-snd]"))revAll()},{capture:true});
+$("start").addEventListener("click",e=>{if(e.target.closest(".tacho,.big-logo,[data-snd]"))return;if(!$("start").classList.contains("up")&&!e.target.closest("[data-slang]")){clearTimeout(introT);renderStart("auth")}});
 function enter(key){SESS.me=key;saveSess();hideStart();V.drv=null;render();if(!cars().length)setTimeout(()=>openCar(null),300)}
 
 /* ---------- demo data ---------- */

@@ -332,3 +332,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 #pitT .pcar{display:block;font-size:12px;font-weight:700;color:var(--c);margin-top:2px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}#pitT{min-width:0;line-height:1.1}
 
 .sk.plus{width:40px;padding:0;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--m),#ff7aa8);border-color:transparent;box-shadow:0 0 12px rgba(255,61,129,.45);display:grid;place-items:center}
+.start .needle.again{animation:rev 2.2s cubic-bezier(.3,0,.2,1) forwards!important}
+#sLangs .snd{padding:5px 10px;font-size:13px;filter:grayscale(.3)}
+#sLangs .snd.on{border-color:var(--line2)}
+.lockup .tacho,.lockup .big-logo{cursor:pointer}
