@@ -349,6 +349,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 #pitT .pcar{display:block;font-size:12px;font-weight:700;color:var(--c);margin-top:2px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}#pitT{min-width:0;line-height:1.1}
 
 .sk.plus{width:40px;padding:0;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--m),#ff7aa8);border-color:transparent;box-shadow:0 0 12px rgba(255,61,129,.45);display:grid;place-items:center}
+.tgbtn{width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:10px;background:#229ED9;color:#fff;font-weight:800;font-size:15px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);box-shadow:0 0 16px rgba(34,158,217,.4)}
 </style>
 </head>
 <body>
@@ -378,6 +379,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 <div class="fx" id="fx"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* =====================================================================
@@ -388,7 +390,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.8.1"
+  VERSION: "1.9"
 };
 
 /* ---------- utils ---------- */
@@ -403,13 +405,18 @@ const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,
 const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const numOf=el=>Number(String(el.value).replace(/[^\d.]/g,""))||0;
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* ---------- Telegram Mini App ---------- */
+const TG=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
+const TGU=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user||null;
+if(TG){try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();TG.setHeaderColor&&TG.setHeaderColor("#02060c");TG.setBackgroundColor&&TG.setBackgroundColor("#02060c");TG.setBottomBarColor&&TG.setBottomBarColor("#02060c");document.documentElement.classList.add("tg")}catch(e){}}
+const haptic=(k)=>{try{if(TG&&TG.HapticFeedback){if(k==="ok")TG.HapticFeedback.notificationOccurred("success");else if(k==="err")TG.HapticFeedback.notificationOccurred("error");else TG.HapticFeedback.impactOccurred(k||"light");return true}}catch(e){}return false};
+const buzz=p=>{if(haptic(Array.isArray(p)&&p.length>3?"ok":"light"))return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function addMo(d,n){const x=parse(d),day=x.getDate(),r=new Date(x.getFullYear(),x.getMonth()+n,1);r.setDate(Math.min(day,new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return dsOf(r)}
 function shade(hex,p){let h=String(hex||"#888").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);let r=n>>16,g=n>>8&255,b=n&255;const t=p<0?0:255,a=Math.abs(p);r=Math.round((t-r)*a+r);g=Math.round((t-g)*a+g);b=Math.round((t-b)*a+b);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900)}
 
 /* ---------- language ---------- */
-const navL=(navigator.language||"").slice(0,2);
+const navL=((TGU&&TGU.language_code)||navigator.language||"").slice(0,2);
 let LANG=ls.get("gar-lang","")||(["ru","uk","be","kk","uz","ky"].includes(navL)?"ru":"en");
 if(LANG!=="ru"&&LANG!=="en")LANG="en"; // 언어: Русский / English
 const T=(k,r,e)=>LANG==="ru"?r:LANG==="en"?e:k;
@@ -445,7 +452,7 @@ const licN=l=>LICN[l]?T(l,LICN[l][0],LICN[l][1]):(l||"-");
 const AVS=["😎","🧑‍✈️","🦊","🐯","🐼","🐰","🦁","🐺","👩","🧔","👱‍♀️","🤖"];
 
 /* ---------- session ---------- */
-let REMEMBER=ls.get("gar-remember","1")==="1";
+let REMEMBER=TG?true:ls.get("gar-remember","1")==="1";
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 let SESS=jp(ls.get("gar-sess"),null)||jp(ss.get("gar-sess"),null);
 // "로그인 상태 유지" 체크 = localStorage(앱을 다시 열어도 바로 내 차고), 해제 = 이번 실행 동안만
@@ -946,8 +953,9 @@ function renderStart(step){shell();paintLangs(step);placeLockup();const p=$("aut
      '<label class="chk"><input type="checkbox" id="auR"'+(REMEMBER?" checked":"")+'><span class="box"></span>'+T("로그인 상태 유지","Запомнить меня","Remember me")+'</label>'+
      '<div class="err" id="auErr">'+esc(stErr)+'</div>'+
      '<div class="btns" style="margin-top:4px"><button class="go" id="auGo">'+(authMode==="login"?T("로그인","Войти","Log in"):T("가입하고 시작","Создать аккаунт","Create account"))+'</button></div>'+
+     (TG?'<div class="or"><span>'+T("","или","or")+'</span></div><button type="button" class="tgbtn" id="auTG">'+TGICON+T("","Войти через Telegram","Continue with Telegram")+'</button>':"")+
      '</form>';
-    $("auF").onsubmit=e=>{e.preventDefault();doAuth()};return}
+    $("auF").onsubmit=e=>{e.preventDefault();doAuth()};if($("auTG"))$("auTG").onclick=()=>tgAuth(false);return}
   if(step==="sheets"){p.innerHTML='<form id="shF"><div class="h">📗 Google Sheets</div>'+
     '<div class="f"><label>Apps Script URL</label><input id="shUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(ls.get("gar-lasturl",""))+'"></div>'+
     '<div class="f"><label>'+T("비밀번호","Пароль","Password")+'</label><input id="shKey" type="password" autocomplete="current-password"></div>'+
@@ -967,6 +975,14 @@ const GICON='<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107
 async function googleAuth(){setRemember($("auR").checked);if(!cloudOn()){$("auErr").textContent=T("","Сервер недоступен","Server unavailable");return}
   $("auErr").textContent="…";const{error}=await sbc().auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});
   if(error)$("auErr").textContent=/not enabled|provider/i.test(error.message)?T("","Вход через Google пока не настроен","Google sign-in isn't set up yet"):error.message}
+// Вход через Telegram: initData → Edge Function tg-auth → сессия Supabase
+const TGICON='<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M5.5 11.7l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.1-.8z" fill="#229ED9"/></svg>';
+async function tgAuth(silent){if(!TG||!cloudOn())return false;const e=$("auErr");if(e&&!silent)e.textContent="…";
+  try{const r=await fetch(CFG.SUPABASE_URL+"/functions/v1/tg-auth",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.SUPABASE_KEY},body:JSON.stringify({initData:TG.initData})});
+    const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error||"error");
+    const{data,error}=await sbc().auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});if(error||!data.session)throw error||new Error("session");
+    ls.set("gar-tg","1");haptic("ok");cloudGarages(data.session.user);return true}
+  catch(err){if(!silent&&$("auErr"))$("auErr").textContent=String(err.message)==="not_configured"?T("","Вход через Telegram ещё не настроен","Telegram sign-in isn't set up yet"):T("","Не удалось войти через Telegram","Telegram sign-in failed");return false}}
 async function doAuth(){
   setRemember($("auR").checked);
   const email=$("auE").value.trim(),pw=$("auP").value,err=m=>{stErr=m;$("auErr").textContent=m};
@@ -984,7 +1000,7 @@ async function doAuth(){
   if(REMEMBER)ls.set("gar-email",email);else ls.del("gar-email");
   stErr="";ls.set("gar-authmode","login");cloudGarages(r.data.user)}
 async function openGarage(user,g){SESS={mode:"cloud",garageId:g.id,garageName:g.name,me:user.id,email:user.email};ls.set("gar-lastg",g.id);saveSess();openStore();await refresh();
-  if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");SESS.me="";openDrv(user.id,k=>enter(k));return}
+  if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");SESS.me="";openDrv(user.id,k=>enter(k));if(TGU&&!$("dName").value)$("dName").value=TGU.first_name||"";return}
   enter(user.id)}
 async function cloudGarages(user,showList){
   const{data}=await sbc().rpc("my_garages");const gs=data||[];
@@ -1032,6 +1048,12 @@ function seedDemo(){const now=Date.now(),R=[];let n=0;const rec=(type,car,date,b
   rec("cfg","ray",today(),"min",Object.assign({},DEF,{"엔진오일":[7000,12]}),"carcfg-ray");
   return R}
 
+/* ---------- Telegram BackButton закрывает открытое окно ---------- */
+if(TG&&TG.BackButton){const topModal=()=>[...document.querySelectorAll(".back.show")].pop();
+  const sync=()=>{try{topModal()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}};
+  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
+  TG.BackButton.onClick(()=>{const m=topModal();if(m){m.classList.remove("show");if(m.id==="drvM"&&SESS&&!SESS.me)showStart(SESS.mode==="cloud"?"auth":"driver")}})}
+
 /* ---------- no zoom ---------- */
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('input,textarea'))e.preventDefault();lastTouch=n},{passive:false});
@@ -1045,6 +1067,7 @@ let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n
       if(back)history.replaceState(null,"",location.pathname);
       if(data.session){showStart("auth");$("authp").innerHTML='<div class="empty">…</div>';cloudGarages(data.session.user);return}
       if(oErr){stErr=T("","Не удалось войти через Google","Google sign-in failed")}}
+    if(TG&&cloudOn()){showStart();const ok=await tgAuth(true);if(ok){clearTimeout(introT);return}return}
     showStart(back?"auth":undefined);return}
   if(SESS.mode==="cloud"){if(!cloudOn()){SESS=null;showStart("auth");return}const{data}=await sbc().auth.getSession();if(!data.session){SESS=null;clearSess();showStart("auth");return}}
   openStore();

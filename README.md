@@ -38,3 +38,9 @@
 
 ## 소스
 `src/` 의 파일을 합쳐서 `index.html` 생성 (style + extra.css + body.html + app.js).
+
+## Telegram Mini App (v1.9)
+- Тот же `index.html`: если открыт внутри Telegram (`Telegram.WebApp.initData`), включаются expand, тёмные цвета, BackButton для окон, вибрация, язык из Telegram
+- Вход через Telegram: Edge Function `tg-auth` (verify_jwt=false) проверяет подпись initData токеном бота → пользователь `tg<id>@tg.redline.app` → сессия Supabase
+- Секрет `TG_BOT_TOKEN` задаётся в Supabase → Edge Functions → Secrets
+- Бот: @BotFather → /newapp (или Menu Button) → URL https://leejumpyo1.github.io/garage/

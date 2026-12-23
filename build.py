@@ -20,6 +20,7 @@ open('index.html','w').write('''<!DOCTYPE html>
 </head>
 <body>
 '''+body+'''
+<script src="https://telegram.org/js/telegram-web-app.js?59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 '''+js+'''</script>
