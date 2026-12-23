@@ -390,7 +390,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.9"
+  VERSION: "1.9.1"
 };
 
 /* ---------- utils ---------- */
@@ -417,8 +417,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 
 /* ---------- language ---------- */
 const navL=((TGU&&TGU.language_code)||navigator.language||"").slice(0,2);
-let LANG=ls.get("gar-lang","")||(["ru","uk","be","kk","uz","ky"].includes(navL)?"ru":"en");
-if(LANG!=="ru"&&LANG!=="en")LANG="en"; // 언어: Русский / English
+let LANG="ru"; // только русский
 const T=(k,r,e)=>LANG==="ru"?r:LANG==="en"?e:k;
 const loc=()=>T("ko-KR","ru-RU","en-US");
 const num=n=>Math.round(n).toLocaleString(loc());
@@ -903,7 +902,7 @@ function openMenu(){
   if(SESS.mode==="cloud"){inv='<div class="card"><div class="h">'+T("초대 코드","Код приглашения","Invite code")+' <span class="en">CREW</span></div><div class="code" id="invCode">······</div><div class="note" style="margin-top:8px">'+T("가족에게 이 코드를 알려 주면 같은 차고에 들어올 수 있어요.","Отправьте код семье — они войдут в этот же гараж.","Share this code so family can join this garage.")+'</div></div>';
     sbc().from("garages").select("invite_code").eq("id",SESS.garageId).single().then(({data})=>{if(data&&$("invCode"))$("invCode").textContent=data.invite_code})}
   $("menuBody").innerHTML='<div class="note" style="margin-bottom:6px">'+modeN+(SESS.email?" · "+esc(SESS.email):"")+'</div>'+inv+
-   '<div class="langs" style="justify-content:flex-start;margin:12px 0 4px">'+[["ru","Русский"],["en","English"]].map(([k,n])=>'<button data-lang="'+k+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("")+'</div>'+
+   
    '<button class="it" data-m="name">🏠 '+T("차고 이름","Название гаража","Garage name")+' <span class="note" style="margin-left:auto">'+esc(SESS.garageName||"")+'</span></button>'+
    '<button class="it" data-m="me">🪪 '+T("내 프로필","Мой профиль","My profile")+' <span class="note" style="margin-left:auto">'+esc(me?me.name:"")+'</span></button>'+
    (SESS.mode!=="cloud"?'<button class="it" data-m="who">🔁 '+T("드라이버 바꾸기","Сменить водителя","Switch driver")+'</button>':"")+
@@ -934,7 +933,7 @@ function hideStart(){$("start").classList.remove("show");$("tabs").classList.rem
 function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만 바꿈)
   const s=$("startIn");if($("lockup"))return;
   s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo"><span id="lgTxt">RED<i>LINE</i></span></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
-function paintLangs(step){$("sLangs").innerHTML=[["ru","RU"],["en","EN"]].map(([k,n])=>'<button data-slang="'+k+'" data-step="'+step+'" class="'+(LANG===k?"on":"")+'">'+n+'</button>').join("");
+function paintLangs(step){$("sLangs").innerHTML="";
   $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
 // 위쪽 빈 공간(언어 버튼 아래 ~ 폼 위)을 로고+타코미터로 꽉 채움
 function placeLockup(){const st=$("start"),lk=$("lockup"),p=$("authp");if(!lk||!p)return;
