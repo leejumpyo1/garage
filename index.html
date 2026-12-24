@@ -396,7 +396,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "2.0"
+  VERSION: "2.1"
 };
 
 /* ---------- utils ---------- */
@@ -617,7 +617,7 @@ const V={tab:ls.get("gar-tab","garage"),car:null,p:"month",cur:null,sel:-1,drv:n
 function curCar(){const cs=cars();if(!cs.length)return null;if(V.car&&cs.some(c=>c.key===V.car))return V.car;const me=drvOf(SESS.me);const mine=(me&&me.car&&cs.find(c=>c.key===me.car))||cs.find(c=>c.owner===SESS.me)||cs[0];return mine.key}
 function carChips(sel,withAll){return'<div class="chips">'+cars().map(c=>'<button class="sk'+(c.key===sel?' on':'')+'" data-car="'+esc(c.key)+'"><span>'+esc(c.name)+'</span></button>').join("")+
   (withAll?'<button class="sk'+(sel==="all"?' on':'')+'" data-car="all"><span>'+T("전체","Все","All")+'</span></button>':'<button class="sk add plus" data-addcar aria-label="add car">＋</button>')+'</div>'}
-const ddTxt=d=>d<0?"D+"+(-d):d===0?"D-DAY":"D-"+d;
+const ddTxt=d=>d<0?"−"+(-d)+" дн":d===0?"СЕГОДНЯ":d+" дн";
 const ddTag=d=>d==null?"":'<span class="dd '+(d<0?"r":d<=30?"o":"g")+'">'+ddTxt(d)+'</span>';
 function starsHTML(n){let s='<span class="stars">';for(let i=0;i<5;i++)s+='<span class="'+(i<n?"on":"off")+'">★</span>';return s+"</span>"}
 const specGrid=rows=>'<div class="spec">'+rows.map(([a,b])=>'<div><small>'+a+'</small><b>'+(String(b).indexOf("<span")>=0?b:esc(b))+'</b></div>').join("")+'</div>';
@@ -663,19 +663,19 @@ const ring=(r,col,emo)=>'<div class="ring"><svg viewBox="0 0 44 44"><circle cx="
 const LVC={due:"#ff3b4e",soon:"#ffb020",ok:"#3dffa8",none:"#3ef2ff",na:"#6e98ab"};
 const brk='<span class="br a"></span><span class="br b"></span><span class="br c"></span><span class="br d"></span>';
 const wantedBox=(k,extra)=>{const h=heat(k),st=wantedStars(h),mi=missions(k),urgent=[...mi.parts.map(p=>({n:catN(p.cat),lv:p.lv})),...mi.dates].filter(x=>x.lv==="due"||x.lv==="soon");
-  return'<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m"><b>'+(st?"WANTED LV "+st:"ALL CLEAR")+'</b><small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠ ":"● ")+esc(x.n)).join("  "):T("긴급 미션 없음","Срочных миссий нет","No urgent missions"))+'</small></span>'+(extra||'<span class="arrow">›</span>')+'</button>'};
+  return'<button class="wanted'+(st?"":" ok")+'" data-tab="missions">'+starsHTML(st)+'<span class="m"><b>'+(st?"РОЗЫСК "+st+"/5":"ВСЁ В ПОРЯДКЕ")+'</b><small>'+(urgent.length?urgent.map(x=>(x.lv==="due"?"⚠ ":"● ")+esc(x.n)).join("  "):T("긴급 미션 없음","Срочных миссий нет","No urgent missions"))+'</small></span>'+(extra||'<span class="arrow">›</span>')+'</button>'};
 
 /* ---------- render ---------- */
 const TABL=()=>({garage:T("","ГАРАЖ","GARAGE"),missions:T("","МИССИИ","MISSIONS"),pit:T("","ЗАПИСЬ","ADD LOG"),stats:T("","СТАТИСТИКА","STATS"),driver:T("","ВОДИТЕЛЬ","DRIVER")});
 function render(){
   if(!SESS||!SESS.me)return;
   const tl=TABL();document.querySelectorAll("[data-l]").forEach(e=>e.textContent=tl[e.dataset.l]);
-  $("gName").textContent=SESS.garageName||(SESS.mode==="demo"?T("체험 모드","Демо","Demo"):"");
+  $("gName").textContent=(SESS.garageName&&SESS.garageName.trim().toLowerCase()!=="мой гараж")?SESS.garageName:"";if(0)$("gName").textContent=SESS.garageName||(SESS.mode==="demo"?T("체험 모드","Демо","Demo"):"");
   [...document.querySelectorAll(".tab")].forEach(t=>t.classList.toggle("on",t.dataset.tab===V.tab));
   const dueAll=cars().reduce((a,c)=>a+heat(c.key).due,0),bd=document.querySelector('.tab[data-tab="missions"] .badge');
   bd.textContent=dueAll||"";bd.classList.toggle("hide",!dueAll);
   const v=$("view");
-  if(!cars().length&&V.tab!=="driver"){v.innerHTML='<div class="holo" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center"><div class="floor"></div>'+brk+'<div class="lbl">GARAGE EMPTY</div><div style="font-size:20px;font-weight:800;position:relative">'+T("첫 차를 등록하세요","Добавьте первую машину","Add your first car")+'</div><div class="btns" style="width:100%;max-width:280px;position:relative"><button class="go" data-addcar>＋ '+T("차 등록","Добавить","Add car")+'</button></div></div>';return}
+  if(!cars().length&&V.tab!=="driver"){v.innerHTML='<div class="holo" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center"><div class="floor"></div>'+brk+'<div class="lbl">ГАРАЖ ПУСТ</div><div style="font-size:20px;font-weight:800;position:relative">'+T("첫 차를 등록하세요","Добавьте первую машину","Add your first car")+'</div><div class="btns" style="width:100%;max-width:280px;position:relative"><button class="go" data-addcar>＋ '+T("차 등록","Добавить","Add car")+'</button></div></div>';return}
   ({garage:rGarage,missions:rMissions,stats:rStats,driver:rDriver}[V.tab]||rGarage)(v);
 }
 function rGarage(v){
@@ -683,25 +683,25 @@ function rGarage(v){
   const mW=L.filter(x=>x.date.slice(0,7)===ym).reduce((a,x)=>a+x.amount,0);
   const from=dsOf(new Date(Date.now()-90*864e5)),km90=kmIn(L,from,t),lit90=L.filter(x=>x.kind==="fuel"&&x.date>=from).reduce((a,x)=>a+x.liters,0),eff=km90&&lit90?km90/lit90:0;
   const cond=condition(k),kmM=kmIn(L,ym+"-01",t),owner=drvOf(c.owner),ph=photoSrc(c),unit=isEV(k)?"km/kWh":"km/L";
-  const info=["TIRE "+(c.tire||"—"),(isEV(k)?"EV ":"FUEL ")+(c.fuel?fuelN(c.fuel).toUpperCase():"—")+(c.oil?" · OIL "+c.oil:"")];
-  const head='<div class="ttl"><span class="lbl">'+esc([c.model,c.year].filter(Boolean).join(" · ")||"VEHICLE")+'</span><b>'+esc(c.name)+'</b></div><div class="odo"><span class="lbl sub">ODOMETER</span><div class="dg">'+(o?String(o.odo).padStart(6,"0"):"------")+'</div></div>'+
+  const info=["ШИНЫ "+(c.tire||"—"),(isEV(k)?"EV ":"ТОПЛИВО ")+(c.fuel?fuelN(c.fuel).toUpperCase():"—")+(c.oil?" · OIL "+c.oil:"")];
+  const head='<div class="ttl"><span class="lbl">'+esc([c.model,c.year].filter(Boolean).join(" · ")||"АВТОМОБИЛЬ")+'</span><b>'+esc(c.name)+'</b></div><div class="odo"><span class="lbl sub">ПРОБЕГ</span><div class="dg">'+(o?String(o.odo).padStart(6,"0"):"------")+'</div></div>'+
     (c.plate?'<div class="plate">'+esc(c.plate)+'</div>':"")+'<div class="tools"><button data-photo="'+esc(k)+'" aria-label="photo">'+IC.cam+'</button><button data-editcar="'+esc(k)+'" aria-label="tune">'+IC.tune+'</button></div>';
   const holo=ph?'<section class="holo ph"><img src="'+esc(ph)+'" alt=""><div class="tint"></div><div class="grid"></div><div class="reticle"></div><div class="scanbar"></div>'+brk+head+'</section>'
-    :'<section class="holo nophoto"><div class="reticle"></div><div class="floor"></div><button class="np" data-photo="'+esc(k)+'">'+IC.cam+'<b>NO PHOTO</b><small>'+T("","Нажмите, чтобы добавить фото","Tap to add a photo")+'</small></button><div class="scanbar"></div>'+brk+head+'</section>';
+    :'<section class="holo nophoto"><div class="reticle"></div><div class="floor"></div><button class="np" data-photo="'+esc(k)+'">'+IC.cam+'<b>НЕТ ФОТО</b><small>'+T("","Нажмите, чтобы добавить фото","Tap to add a photo")+'</small></button><div class="scanbar"></div>'+brk+head+'</section>';
   const insD=c.insExp?dayDiff(t,c.insExp):null,inspD=c.inspDue?dayDiff(t,c.inspDue):null;
   v.innerHTML=carChips(k)+holo+wantedBox(k)+
-   '<section class="hud perf">'+gauge("CONDITION",cond==null?"--":cond+"%",cond==null?0:cond/100)+gauge("EFFICIENCY",eff?eff.toFixed(1)+'<small style="font-size:9px"> '+unit+'</small>':"--",eff/(isEV(k)?8:20),"w")+
-     gauge("MILEAGE·M",kmM?num(kmM)+"km":"--",kmM/2000,"p")+gauge("SPENT·M",mW?mshort(mW):"--",mW/500000,"w")+'</section>'+
+   '<section class="hud perf">'+gauge("СОСТОЯНИЕ",cond==null?"--":cond+"%",cond==null?0:cond/100)+gauge("РАСХОД",eff?eff.toFixed(1)+'<small style="font-size:9px"> '+unit+'</small>':"--",eff/(isEV(k)?8:20),"w")+
+     gauge("КМ · МЕСЯЦ",kmM?num(kmM)+"km":"--",kmM/2000,"p")+gauge("ТРАТЫ · МЕСЯЦ",mW?mshort(mW):"--",mW/500000,"w")+'</section>'+
    '<div class="tiles">'+tile(T("보험","Страховка","Insurance"),insD!=null?sdate(c.insExp).slice(3)+ddTag(insD):"—")+tile(T("정기검사","Техосмотр","Inspection"),inspD!=null?sdate(c.inspDue).slice(3)+ddTag(inspD):"—")+
      tile(T("운전자","Водитель","Driver"),owner?(owner.avatar||"")+" "+esc(owner.name):"—")+'</div>';
 }
 function rMissions(v){
   const k=curCar(),mi=missions(k),ord={due:0,soon:1,none:2,na:3,ok:4};
   const me=drvOf(SESS.me),dRen=me&&me.renew?dayDiff(today(),me.renew):null,tiles=[];
-  mi.dates.forEach(x=>tiles.push({lv:x.lv,html:'<button class="mt '+x.lv+'" data-editcar="'+esc(k)+'"><span class="tag">D-DAY</span>'+ring(x.d<=0?1:1-Math.min(x.d,365)/365,LVC[x.lv],x.e)+'<b>'+esc(x.n)+'</b><span class="st">'+ddTxt(x.d)+'</span><small>'+sdate(x.date)+'</small></button>'}));
-  if(dRen!=null){const lv=dRen<0?"due":dRen<=60?"soon":"ok";tiles.push({lv,html:'<button class="mt '+lv+'" data-tab="driver"><span class="tag">D-DAY</span>'+ring(dRen<=0?1:1-Math.min(dRen,730)/730,LVC[lv],"🪪")+'<b>'+T("면허 갱신","Права","License")+'</b><span class="st">'+ddTxt(dRen)+'</span><small>'+esc(me.name)+'</small></button>'})}
+  mi.dates.forEach(x=>tiles.push({lv:x.lv,html:'<button class="mt '+x.lv+'" data-editcar="'+esc(k)+'"><span class="tag">СРОК</span>'+ring(x.d<=0?1:1-Math.min(x.d,365)/365,LVC[x.lv],x.e)+'<b>'+esc(x.n)+'</b><span class="st">'+ddTxt(x.d)+'</span><small>'+sdate(x.date)+'</small></button>'}));
+  if(dRen!=null){const lv=dRen<0?"due":dRen<=60?"soon":"ok";tiles.push({lv,html:'<button class="mt '+lv+'" data-tab="driver"><span class="tag">СРОК</span>'+ring(dRen<=0?1:1-Math.min(dRen,730)/730,LVC[lv],"🪪")+'<b>'+T("면허 갱신","Права","License")+'</b><span class="st">'+ddTxt(dRen)+'</span><small>'+esc(me.name)+'</small></button>'})}
   mi.parts.slice().sort((a,b)=>ord[a.lv]-ord[b.lv]).forEach(p=>{
-    const st={due:T("긴급","СРОЧНО","URGENT"),soon:T("곧","СКОРО","SOON"),ok:"CLEAR",none:"START",na:"--"}[p.lv];
+    const st={due:T("긴급","СРОЧНО","URGENT"),soon:T("곧","СКОРО","SOON"),ok:"НОРМА",none:"СТАРТ",na:"--"}[p.lv];
     let d="";if(p.lv==="none")d=[p.ik?mshort(p.ik)+"km":"",p.im?p.im+T("개월","мес","mo"):""].filter(Boolean).join("/");
     else if(p.lv==="na")d=T("주행거리 필요","нужен пробег","need km");
     else if(p.leftK!=null&&(p.leftD==null||p.leftK/(p.ik||1)<p.leftD/((p.im||1)*30.4)))d=(p.leftK<0?"+":"")+num(Math.abs(p.leftK))+"km";
@@ -733,10 +733,10 @@ function rStats(v){
   v.innerHTML=carChips(k,true)+
    '<div class="sbar"><div class="seg">'+[["week",T("주","Нед","W")],["month",T("월","Мес","M")],["year",T("년","Год","Y")]].map(([a,l])=>'<button data-per="'+a+'" class="'+(V.p===a?"on":"")+'">'+l+'</button>').join("")+'</div>'+
    '<div class="nav"><button data-nav="-1">‹</button><b>'+R.title+'</b><button data-nav="1"'+(R.from<=t&&R.to>=t?" disabled":"")+'>›</button></div></div>'+
-   '<div class="sum">'+tile("⛽ "+T("주유","Топливо","Fuel"),mshort(fW),"cf")+tile("🔧 "+T("정비","Сервис","Service"),mshort(sW),"cs")+tile("📏 KM",km?num(km):"--","ck")+'</div>'+
-   '<div class="eff">EFF <b>'+(eff?eff.toFixed(1)+(ev?" km/kWh":" km/L"):"--")+'</b> · /KM <b>'+(per?won(per):"--")+'</b>'+(lit?' · <b>'+lit.toFixed(1)+(ev?"kWh":"L")+'</b>':"")+'</div>'+
+   '<div class="sum">'+tile("⛽ "+T("주유","Топливо","Fuel"),mshort(fW),"cf")+tile("🔧 "+T("정비","Сервис","Service"),mshort(sW),"cs")+tile("📏 Пробег",km?num(km):"--","ck")+'</div>'+
+   '<div class="eff">Расход <b>'+(eff?eff.toFixed(1)+(ev?" km/kWh":" km/L"):"--")+'</b> · за 1 км <b>'+(per?won(per):"--")+'</b>'+(lit?' · <b>'+lit.toFixed(1)+(ev?"kWh":"L")+'</b>':"")+'</div>'+
    '<section class="hud chart">'+g+tip+'</section>'+
-   '<section class="hud logbox"><div class="lbl">LOG · '+I.length+'</div><div class="list">'+
+   '<section class="hud logbox"><div class="lbl">ЖУРНАЛ · '+I.length+'</div><div class="list">'+
    (rows.length?rows.map(x=>{const d=drvOf(x.by);return'<button class="row" data-edit="'+esc(x.id)+'"><span class="e">'+(x.kind==="fuel"?(isEV(x.car)?"⚡":"⛽"):(EMO[x.cat]||"🔧"))+'</span><span class="m"><span class="t">'+(x.kind==="fuel"?fuelWord(x.car)+(x.liters?" · "+x.liters+(isEV(x.car)?"kWh":"L"):""):esc(catN(x.cat||"수리")))+(x.memo?" · "+esc(x.memo):"")+'</span>'+
      '<span class="s">'+sdate(x.date).slice(3)+(k==="all"?" · "+esc((carOf(x.car)||{}).name||x.car):"")+(x.odo?" · "+num(x.odo)+"km":"")+(d?" · "+(d.avatar||"")+esc(d.name):"")+'</span></span><span class="a">'+won(x.amount)+'</span></button>'}).join(""):'<div class="empty">'+T("이 기간에는 기록이 없어요","Нет записей за период","No records for this period")+'</div>')+'</div></section>';
 }
@@ -746,8 +746,8 @@ function rDriver(v){
   const L=all("log").filter(r=>r.by===k).map(lg),spent=L.reduce((a,x)=>a+x.amount,0),lit=L.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.liters,0);
   const yrs=d.licDate?Math.max(0,Math.floor(dayDiff(d.licDate,t)/365.25)):null,mc=carOf(d.car),canEdit=k===SESS.me||SESS.mode!=="cloud";
   v.innerHTML='<div class="chips">'+ds.map(x=>'<button class="sk'+(x.key===k?" on":"")+'" data-drv="'+esc(x.key)+'">'+(x.avatar||"")+" "+esc(x.name)+(x.key===SESS.me?" ◂":"")+'</button>').join("")+(SESS.mode!=="cloud"?'<button class="sk add" data-newdrv>＋</button>':"")+'</div>'+
-   '<section class="hud"><div class="dcard"><div class="avw"><div class="av">'+(d.avatar||"😎")+'</div></div><div class="dn"><b>'+esc(d.name)+'</b><i>'+(d.nick?'"'+esc(d.nick)+'"':(d.motto?esc(d.motto):"&nbsp;"))+'</i><span class="rank">'+rk[1]+'</span> <span class="lbl sub" style="margin-left:4px">'+rk[2]+'</span>'+
-   '<div class="xp"><div class="lv"><span>LV <b>'+lv+'</b></span><span>'+(xp-lo)+'/'+(hi-lo)+' XP</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div></div>'+
+   '<section class="hud"><div class="dcard"><div class="avw"><div class="av">'+(d.avatar||"😎")+'</div></div><div class="dn"><b>'+esc(d.name)+'</b><i>'+(d.nick?'"'+esc(d.nick)+'"':(d.motto?esc(d.motto):"&nbsp;"))+'</i><span class="rank">'+rk[2].toUpperCase()+'</span>'+
+   '<div class="xp"><div class="lv"><span>УРОВЕНЬ <b>'+lv+'</b></span><span>'+(xp-lo)+'/'+(hi-lo)+' ОП</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div></div>'+
    (canEdit?'<button class="ibtn" data-editdrv="'+esc(k)+'" style="align-self:flex-start">'+IC.edit+'</button>':"")+'</div></section>'+
    '<div class="tiles t4">'+tile(T("면허","Права","Class"),esc(licN(d.lic)))+tile(T("경력","Стаж","Exp."),yrs!=null?yrs+T("년"," л"," y"):"—")+tile(T("갱신","Продл.","Renew"),d.renew?ddTag(dayDiff(t,d.renew)):"—")+tile(T("차","Авто","Car"),mc?esc(mc.name):"—")+'</div>'+
    '<div class="sum">'+tile(T("기록","Записи","Records"),String(L.length),"ck")+tile(lit?T("주유 L","Литры","Liters"):T("주유","Заправки","Refuels"),String(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length),"cf")+tile(T("지출","Расходы","Spent"),mshort(spent),"cs")+'</div>'+
@@ -831,7 +831,7 @@ function carPicks(){
   $("cFuel").innerHTML=FUELS.map(f=>'<button type="button" data-cf="'+f+'" class="'+(C.fuel===f?"on":"")+'">'+fuelN(f)+'</button>').join("");
   $("cOwner").innerHTML=drivers().map(d=>'<button type="button" data-co="'+esc(d.key)+'" class="'+(C.owner===d.key?"on":"")+'">'+(d.avatar||"")+" "+esc(d.name)+'</button>').join("");
   const pv=C.newPhoto?C.newPhoto.url:(!C.dropPhoto&&C.key?photoSrc(carOf(C.key)):null);
-  $("cPv").style.backgroundImage=pv?'url("'+pv+'")':"";$("cPv").textContent=pv?"":"NO PHOTO";$("cPhDel").classList.toggle("hide",!pv)}
+  $("cPv").style.backgroundImage=pv?'url("'+pv+'")':"";$("cPv").textContent=pv?"":"НЕТ ФОТО";$("cPhDel").classList.toggle("hide",!pv)}
 function openCar(key){const c=key?carOf(key):null;C={key:c?c.key:null,body:c&&c.body||"sedan",color:c&&c.color||COLORS[0],fuel:c&&c.fuel||"휘발유",owner:c&&c.owner||SESS.me,arm:false,photo:c&&c.photo||"",newPhoto:null,dropPhoto:false};
   $("carT").textContent=c?"🔧 "+T("튜닝","Тюнинг","Tune")+" · "+c.name:"🏁 "+T("새 차 등록","Новая машина","New car");
   [["cName","name"],["cModel","model"],["cYear","year"],["cPlate","plate"],["cIns","insExp"],["cInsp","inspDue"],["cTire","tire"],["cOil","oil"],["cMemo","memo"]].forEach(([i,f])=>$(i).value=c&&c[f]||"");
@@ -868,9 +868,9 @@ function bindModals(){
     $("pitM").classList.remove("show");
     if(prev){toast(T("수정했어요","Изменено","Updated"));return}
     const gain=(P.kind==="service"?25+(TRACK.includes(P.cat)?15:0):10)+(odo?5:0),lv1=lvOf(xpOf(me));
-    if(P.kind==="service"&&TRACK.includes(P.cat))fx("MISSION<br>PASSED",EMO[P.cat]+" "+catN(P.cat),"+"+gain+" XP",true);
-    else{toast((P.kind==="fuel"?fuelWord(P.car):T("정비","Сервис","Service"))+" · +"+gain+" XP");buzz(20)}
-    if(lv1>lv0)setTimeout(()=>{const r=rankOf(lv1);fx("LEVEL "+lv1,r[1]+" · "+r[2],"LEVEL UP!",true,"lv")},P.kind==="service"?1900:300)});
+    if(P.kind==="service"&&TRACK.includes(P.cat))fx("МИССИЯ<br>ВЫПОЛНЕНА",EMO[P.cat]+" "+catN(P.cat),"+"+gain+" ОП",true);
+    else{toast((P.kind==="fuel"?fuelWord(P.car):T("정비","Сервис","Service"))+" · +"+gain+" ОП");buzz(20)}
+    if(lv1>lv0)setTimeout(()=>{const r=rankOf(lv1);fx("УРОВЕНЬ "+lv1,r[2],"НОВЫЙ УРОВЕНЬ!",true,"lv")},P.kind==="service"?1900:300)});
   $("pDel").addEventListener("click",()=>{if(!P.id)return;if(!P.arm){P.arm=true;$("pDel").classList.add("arm");$("pDel").textContent=T("한 번 더","Ещё раз","Tap again");return}remove(P.id);$("pitM").classList.remove("show");toast(T("삭제했어요","Удалено","Deleted"))});
   $("carF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.cb){C.body=b.dataset.cb;carPicks()}else if(b.dataset.cc){C.color=b.dataset.cc;carPicks()}else if(b.dataset.cf){C.fuel=b.dataset.cf;carPicks()}else if(b.dataset.co){C.owner=b.dataset.co;carPicks()}
@@ -881,7 +881,7 @@ function bindModals(){
     const photo=await savePhoto(key);go.disabled=false;
     put({id:"carinfo-"+key,type:"car",car:key,date:today(),createdAt:prev?prev.createdAt:0,by:prev?prev.by:SESS.me,
       data:{name,model:$("cModel").value.trim(),year:$("cYear").value.trim(),plate:$("cPlate").value.trim(),body:C.body,color:C.color,fuel:C.fuel,owner:C.owner,insExp:$("cIns").value,inspDue:$("cInsp").value,tire:$("cTire").value.trim(),oil:$("cOil").value.trim(),memo:$("cMemo").value.trim(),photo}});
-    V.car=key;$("carM").classList.remove("show");if(!C.key)fx("NEW RIDE",name,"GARAGE +1",true);else toast(T("튜닝 완료 🔧","Тюнинг готов 🔧","Tuned up 🔧"))});
+    V.car=key;$("carM").classList.remove("show");if(!C.key)fx("НОВАЯ МАШИНА",name,"В ГАРАЖЕ +1",true);else toast(T("튜닝 완료 🔧","Тюнинг готов 🔧","Tuned up 🔧"))});
   $("cDel").addEventListener("click",()=>{if(!C.key)return;const L=all("log").filter(r=>r.car===C.key);
     if(!C.arm){C.arm=true;$("cDel").classList.add("arm");$("cDel").textContent=L.length?T("기록 "+L.length+"건도 삭제","+ "+L.length+" записей","+ "+L.length+" records"):T("한 번 더","Ещё раз","Tap again");return}
     L.forEach(r=>remove(r.id));if(RECS.has("carcfg-"+C.key))remove("carcfg-"+C.key);if(RECS.has("carinfo-"+C.key))remove("carinfo-"+C.key);
@@ -905,7 +905,7 @@ function setLang(l){LANG=l;ls.set("gar-lang",l);document.documentElement.lang=l;
 function openMenu(){
   const me=drvOf(SESS.me),modeN={cloud:"☁️ "+T("클라우드 계정","Облачный аккаунт","Cloud account"),sheets:"📗 Google Sheets",demo:"🎮 "+T("체험 모드","Демо","Demo")}[SESS.mode];
   let inv="";
-  if(SESS.mode==="cloud"){inv='<div class="card"><div class="h">'+T("초대 코드","Код приглашения","Invite code")+' <span class="en">CREW</span></div><div class="code" id="invCode">······</div><div class="note" style="margin-top:8px">'+T("가족에게 이 코드를 알려 주면 같은 차고에 들어올 수 있어요.","Отправьте код семье — они войдут в этот же гараж.","Share this code so family can join this garage.")+'</div></div>';
+  if(SESS.mode==="cloud"){inv='<div class="card"><div class="h">'+T("초대 코드","Код приглашения","Invite code")+'</div><div class="code" id="invCode">······</div><div class="note" style="margin-top:8px">'+T("가족에게 이 코드를 알려 주면 같은 차고에 들어올 수 있어요.","Отправьте код семье — они войдут в этот же гараж.","Share this code so family can join this garage.")+'</div></div>';
     sbc().from("garages").select("invite_code").eq("id",SESS.garageId).single().then(({data})=>{if(data&&$("invCode"))$("invCode").textContent=data.invite_code})}
   $("menuBody").innerHTML='<div class="note" style="margin-bottom:6px">'+modeN+(SESS.email?" · "+esc(SESS.email):"")+'</div>'+inv+
    
@@ -969,8 +969,8 @@ function renderStart(step){shell();paintLangs(step);placeLockup();const p=$("aut
     $("shF").onsubmit=async e=>{e.preventDefault();setRemember($("auR").checked);const url=$("shUrl").value.trim(),key=$("shKey").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)){stErr=T("URL을 확인해 주세요","Проверьте URL","Check the URL");renderStart("sheets");return}
       stErr="";$("shF").querySelector(".err").textContent="…";SESS={mode:"sheets",url,key,me:"",garageName:T("우리 차고","Наш гараж","Our garage")};
       try{await Sheets.load();ls.set("gar-lasturl",url);saveSess();openStore();await refresh();renderStart("driver")}catch(err){SESS=null;stErr=String(err.message)==="auth"?T("비밀번호가 맞지 않아요","Неверный пароль","Wrong password"):T("연결하지 못했어요","Не удалось подключиться","Couldn't connect");renderStart("sheets")}};return}
-  if(step==="driver"){const ds=drivers();p.innerHTML='<div class="h">'+T("드라이버 선택","Выбор водителя","Select driver")+' <span class="en">SELECT DRIVER</span></div><div class="dsel">'+
-    ds.map(d=>'<button data-pickdrv="'+esc(d.key)+'"><div class="av">'+(d.avatar||"😎")+'</div><b>'+esc(d.name)+'</b><div class="note">LV '+lvOf(xpOf(d.key))+'</div></button>').join("")+
+  if(step==="driver"){const ds=drivers();p.innerHTML='<div class="h">'+T("드라이버 선택","Выбор водителя","Select driver")+'</div><div class="dsel">'+
+    ds.map(d=>'<button data-pickdrv="'+esc(d.key)+'"><div class="av">'+(d.avatar||"😎")+'</div><b>'+esc(d.name)+'</b><div class="note">УР. '+lvOf(xpOf(d.key))+'</div></button>').join("")+
     '<button data-pickdrv="new"><div class="av" style="background:rgba(62,242,255,.08)">＋</div><b>'+T("새 드라이버","Новый водитель","New driver")+'</b></button></div>'+
     '<div class="alt"><button data-st="auth">‹ '+T("처음으로","В начало","Back")+'</button></div>';return}
 }
@@ -1012,13 +1012,13 @@ async function cloudGarages(user,showList){
   if(!showList&&gs.length===1)return openGarage(user,gs[0]);
   const last=gs.find(g=>g.id===ls.get("gar-lastg",""));if(!showList&&last)return openGarage(user,last);
   renderStart("garages");const p=$("authp");
-  p.innerHTML='<div class="h">'+T("내 차고","Мои гаражи","My garages")+' <span class="en">GARAGES</span></div>'+
+  p.innerHTML='<div class="h">'+T("내 차고","Мои гаражи","My garages")+'</div>'+
    gs.map(g=>'<button class="mode" data-gact="open" data-g="'+g.id+'" data-gn="'+esc(g.name)+'"><span class="e">🏠</span><span><b>'+esc(g.name)+'</b><small>👥 '+g.members+'</small></span></button>').join("")+
-   '<div class="f" style="margin-top:10px"><label>'+T("새 차고 만들기","Создать гараж","Create a garage")+'</label><div class="row2"><input id="gNew" placeholder="'+T("예: 우리집 차고","напр.: Семейный гараж","e.g. Family garage")+'" maxlength="24"><button class="go sm" data-gact="new">＋</button></div></div>'+
+   (gs.length?'':'<div class="btns" style="margin-top:6px"><button class="go" data-gact="new">'+T("","Войти в гараж","Enter garage")+' →</button></div><div class="or"><span>'+T("","или по приглашению","or by invite")+'</span></div>')+
    '<div class="f"><label>'+T("초대 코드로 참여","Войти по коду приглашения","Join with invite code")+'</label><div class="row2"><input id="gCode" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:4px"><button class="go sm" data-gact="join">→</button></div></div><div class="err" id="gErr"></div>';requestAnimationFrame(placeLockup);
   p.onclick=async e=>{const b=e.target.closest("[data-gact]");if(!b)return;let g=null;
     if(b.dataset.gact==="open")g={id:b.dataset.g,name:b.dataset.gn};
-    if(b.dataset.gact==="new"){const r=await sbc().rpc("create_garage",{p_name:$("gNew").value.trim()||T("우리 차고","Наш гараж","Our garage")});if(r.error){$("gErr").textContent="Error";return}g=r.data}
+    if(b.dataset.gact==="new"){b.disabled=true;const r=await sbc().rpc("create_garage",{p_name:T("","Мой гараж","My garage")});b.disabled=false;if(r.error){$("gErr").textContent="Error";return}g=r.data}
     if(b.dataset.gact==="join"){const r=await sbc().rpc("join_garage",{p_code:$("gCode").value.trim().toUpperCase()});if(r.error||!r.data){$("gErr").textContent=T("코드를 확인해 주세요","Проверьте код","Check the code");return}g=r.data}
     if(!g)return;p.onclick=null;openGarage(user,g)};
 }
