@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "2.3.1"
+  VERSION: "2.4"
 };
 
 /* ---------- utils ---------- */
@@ -396,6 +396,7 @@ function buildModals(){
    btns(null)+'</form></div>'+
   '<div class="back" id="cycM"><form novalidate class="modal" id="cycF" autocomplete="off"><div class="mh"><h3 id="cycT"></h3><button type="button" class="ibtn x" data-close aria-label="close">✕</button></div><div class="note" style="margin:-4px 0 8px">'+T("둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함","Миссия появится по тому, что наступит раньше. Пусто = не следить","Whichever comes first triggers the mission. Empty = off")+'</div><div id="cycL"></div>'+
    '<div class="btns"><button type="button" id="cycReset">'+T("기본값","По умолч.","Defaults")+'</button><button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div></form></div>'+
+  '<div class="back" id="admM"><div class="modal adm"><div class="mh"><h3>📊 Статистика</h3><button class="ibtn" id="admRef" aria-label="refresh">⟳</button><button class="ibtn x" data-close aria-label="close">✕</button></div><div id="admBody"><div class="empty">…</div></div></div></div>'+
   '<div class="back" id="menuM"><div class="modal menu"><div class="mh"><h3>⚙️ '+T("설정","Настройки","Settings")+'</h3><button class="ibtn" data-close>✕</button></div><div id="menuBody"></div></div></div>';
   bindModals();
 }
@@ -527,6 +528,7 @@ function openMenu(){
    '<button class="it" data-m="name">🏠 '+T("차고 이름","Название гаража","Garage name")+' <span class="note" style="margin-left:auto">'+esc(SESS.garageName||"")+'</span></button>'+
    '<button class="it" data-m="me">🪪 '+T("내 프로필","Мой профиль","My profile")+' <span class="note" style="margin-left:auto">'+esc(me?me.name:"")+'</span></button>'+
    (SESS.mode!=="cloud"?'<button class="it" data-m="who">🔁 '+T("드라이버 바꾸기","Сменить водителя","Switch driver")+'</button>':"")+
+   (IS_ADMIN?'<button class="it" data-m="adm">📊 Статистика приложения<span class="note" style="margin-left:auto">админ</span></button>':"")+
    '<button class="it" data-m="csv">📤 '+T("기록 내보내기 (CSV)","Экспорт записей (CSV)","Export records (CSV)")+'</button>'+
    '<button class="it" data-m="sync">🔄 '+T("지금 동기화","Синхронизировать","Sync now")+'</button>'+
    '<button class="it" data-m="out" style="color:var(--orange)">🚪 '+(SESS.mode==="demo"?T("체험 끝내기","Выйти из демо","Exit demo"):T("로그아웃","Выйти","Log out"))+'</button>'+
@@ -537,6 +539,7 @@ async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setL
   const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
   if(m==="name"){const n=prompt(T("차고 이름","Название гаража","Garage name"),SESS.garageName||"");if(n==null)return;SESS.garageName=n.trim().slice(0,24);saveSess();if(SESS.mode==="cloud")await sbc().from("garages").update({name:SESS.garageName}).eq("id",SESS.garageId);$("menuM").classList.remove("show");render();return}
   $("menuM").classList.remove("show");
+  if(m==="adm")openAdmin();
   if(m==="me")openDrv(SESS.me);
   if(m==="who"){SESS.me="";saveSess();showStart("driver")}
   if(m==="sync"){toast("🔄");await refresh();toast(online?T("최신 상태예요","Всё актуально","Up to date"):T("연결할 수 없어요","Нет связи","Can't connect"))}
@@ -643,6 +646,8 @@ async function doAuth(){
   if(!r.data.session){authMode="login";ls.set("gar-authmode","login");stErr=T("메일함의 인증 링크를 누른 뒤 로그인해 주세요","Подтвердите email по ссылке в письме и войдите","Confirm your email via the link, then log in");renderStart("auth");return}
   if(REMEMBER)ls.set("gar-email",email);else ls.del("gar-email");
   stErr="";ls.set("gar-authmode","login");cloudGarages(r.data.user)}
+let IS_ADMIN=false;
+function checkAdmin(){IS_ADMIN=false;if(!SESS||SESS.mode!=="cloud"||!cloudOn())return;sbc().rpc("is_garage_admin").then(({data})=>{IS_ADMIN=data===true}).catch(()=>{})}
 async function openGarage(user,g){SESS={mode:"cloud",garageId:g.id,garageName:g.name,me:user.id,email:user.email};ls.set("gar-lastg",g.id);saveSess();openStore();await refresh();
   if(!RECS.has("driver-"+user.id)){hideStart();$("app").classList.add("hide");$("tabs").classList.add("hide");SESS.me="";openDrv(user.id,k=>enter(k));if(TGU&&!$("dName").value)$("dName").value=TGU.first_name||"";return}
   enter(user.id)}
@@ -670,7 +675,30 @@ $("startIn").addEventListener("click",e=>{const b=e.target.closest("[data-st],[d
     enter(k)}
 });
 $("start").addEventListener("click",e=>{if(!$("start").classList.contains("up")&&!e.target.closest("[data-slang]")){clearTimeout(introT);renderStart("auth")}});
-function enter(key){SESS.me=key;saveSess();hideStart();V.drv=null;render();if(!cars().length)setTimeout(()=>openCar(null),300)}
+function enter(key){SESS.me=key;saveSess();checkAdmin();hideStart();V.drv=null;render();if(!cars().length)setTimeout(()=>openCar(null),300)}
+
+/* ---------- admin: статистика приложения ---------- */
+const fmtD=(v,t)=>{if(!v)return"—";const d=new Date(v),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"."+p(d.getMonth()+1)+(t?" "+p(d.getHours())+":"+p(d.getMinutes()):"")};
+const agoTxt=v=>{if(!v)return"—";const m=Math.round((Date.now()-new Date(v))/6e4);return m<1?"сейчас":m<60?m+" мин назад":m<1440?Math.round(m/60)+" ч назад":Math.round(m/1440)+" дн назад"};
+async function openAdmin(){$("admM").classList.add("show");$("admBody").innerHTML='<div class="empty">…</div>';$("admRef").onclick=openAdmin;
+  const{data:a,error}=await sbc().rpc("admin_stats");
+  if(error||!a){$("admBody").innerHTML='<div class="empty">'+(error&&/forbidden/.test(error.message)?"Нет доступа":"Не удалось загрузить")+'</div>';return}
+  const k=(l,v,sub,c)=>'<div class="ak"><span>'+l+'</span><b'+(c?' style="color:'+c+'"':"")+'>'+v+'</b>'+(sub?'<small>'+sub+'</small>':"")+'</div>';
+  const D=a.daily||[],mx=Math.max(1,...D.map(x=>Math.max(x.u,x.l))),W=300,H=90,bw=W/D.length;
+  const bars=D.map((x,i)=>{const hu=x.u/mx*(H-12),hl=x.l/mx*(H-12),X=i*bw;
+    return'<rect x="'+(X+bw*.12).toFixed(1)+'" y="'+(H-hl).toFixed(1)+'" width="'+(bw*.38).toFixed(1)+'" height="'+hl.toFixed(1)+'" fill="#ffc83d"/><rect x="'+(X+bw*.5).toFixed(1)+'" y="'+(H-hu).toFixed(1)+'" width="'+(bw*.38).toFixed(1)+'" height="'+hu.toFixed(1)+'" fill="#3ef2ff"/>'}).join("");
+  const lbl=D.length?'<div class="axl"><span>'+fmtD(D[0].d)+'</span><span>'+fmtD(D[D.length-1].d)+'</span></div>':"";
+  $("admBody").innerHTML=
+   '<div class="sec">ПОЛЬЗОВАТЕЛИ</div><div class="agrid">'+
+     k("Всего",a.users,"Telegram: "+a.tg)+k("Новые 24ч",a.new1,"7 дн: "+a.new7+" · 30 дн: "+a.new30,"#3ef2ff")+k("Заходили 7 дн",a.seen7,"24ч: "+a.seen1+" · 30 дн: "+a.seen30,"#4dff9a")+'</div>'+
+   '<div class="sec">ДАННЫЕ</div><div class="agrid">'+
+     k("Гаражи",a.garages,"общих: "+a.shared)+k("Машины",a.cars,"с фото: "+a.photos)+k("Записи",a.logs,"⛽ "+a.fuel+" · 🔧 "+a.service,"#ffc83d")+'</div>'+
+   '<div class="agrid">'+k("Записей за 7 дн",a.logs7)+k("Активные гаражи",a.actg7,"7 дн · 30 дн: "+a.actg30)+k("В среднем",a.garages?(a.logs/a.garages).toFixed(1):"0","записей на гараж")+'</div>'+
+   '<div class="sec">30 ДНЕЙ <span class="lg"><i style="background:#3ef2ff"></i>новые <i style="background:#ffc83d"></i>записи</span></div>'+
+   '<div class="achart"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+bars+'<line x1="0" y1="'+H+'" x2="'+W+'" y2="'+H+'" stroke="rgba(62,242,255,.3)"/></svg>'+lbl+'</div>'+
+   '<div class="sec">ПОПУЛЯРНЫЕ МАШИНЫ</div><div class="alist">'+((a.models||[]).map(x=>'<div class="ar"><span>'+esc(x.m)+'</span><b>'+x.n+'</b></div>').join("")||'<div class="note">пока нет</div>')+'</div>'+
+   '<div class="sec">ПОСЛЕДНИЕ ПОЛЬЗОВАТЕЛИ</div><div class="alist">'+(a.recent||[]).map(u=>'<div class="ar u"><span class="ic">'+(u.tg?"✈️":"✉️")+'</span><span class="nm"><b>'+esc(u.name||"—")+'</b><small>с '+fmtD(u.created)+' · был '+agoTxt(u.seen)+'</small></span><span class="cnt">🚗 '+u.cars+' · 📝 '+u.logs+'</span></div>').join("")+'</div>'+
+   '<div class="note" style="text-align:center;margin-top:10px">обновлено '+fmtD(a.at,true)+'</div>'}
 
 /* ---------- demo data ---------- */
 function seedDemo(){const now=Date.now(),R=[];let n=0;const rec=(type,car,date,by,data,id)=>R.push({id:id||"d"+(n++),type,car,date,by,data,createdAt:now-1e6+n,updatedAt:now});
@@ -717,6 +745,6 @@ let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n
   if(SESS.mode==="cloud"){if(!cloudOn()){SESS=null;showStart("auth");return}const{data}=await sbc().auth.getSession();if(data.session&&TG&&!tgOwn(data.session.user)){await sbc().auth.signOut({scope:"local"});SESS=null;clearSess();location.reload();return}if(!data.session){SESS=null;clearSess();showStart("auth");return}}
   openStore();
   if(!SESS.me){await refresh();showStart("driver");return}
-  hideStart();render();refresh();
+  hideStart();render();refresh();checkAdmin();
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
