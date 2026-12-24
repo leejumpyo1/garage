@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "2.3"
+  VERSION: "2.3.1"
 };
 
 /* ---------- utils ---------- */
@@ -63,6 +63,8 @@ const FUELN={"휘발유":["Бензин","Gasoline"],"경유":["Дизель","D
 const fuelN=f=>FUELN[f]?T(f,FUELN[f][0],FUELN[f][1]):(f||"-");
 const LICS=["1종 대형","1종 보통","2종 보통","2종 오토","원동기"];
 const LICN={"1종 대형":["1 кл. большой","Class 1 Large"],"1종 보통":["1 кл. обычный","Class 1 Regular"],"2종 보통":["2 кл. обычный","Class 2 Regular"],"2종 오토":["2 кл. автомат","Class 2 Auto"],"원동기":["Мопед","Moped"]};
+const LICS_SHORT={"1종 대형":"1 кл. бол","1종 보통":"1 кл.","2종 보통":"2 кл.","2종 오토":"2 кл. авт","원동기":"Мопед"};
+const licS=l=>LICS_SHORT[l]||licN(l);
 const licN=l=>LICN[l]?T(l,LICN[l][0],LICN[l][1]):(l||"-");
 const AVS=["😎","🧑‍✈️","🦊","🐯","🐼","🐰","🦁","🐺","👩","🧔","👱‍♀️","🤖"];
 
@@ -362,7 +364,7 @@ function rDriver(v){
    '<section class="hud"><div class="dcard"><div class="avw"><div class="av">'+(d.avatar||"😎")+'</div></div><div class="dn"><b>'+esc(d.name)+'</b><span class="rank">'+rk[2].toUpperCase()+'</span>'+
    '<div class="xp"><div class="lv"><span>УРОВЕНЬ <b>'+lv+'</b></span><span>'+(xp-lo)+'/'+(hi-lo)+' ОП</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div></div>'+
    (canEdit?'<button class="ibtn" data-editdrv="'+esc(k)+'" style="align-self:flex-start">'+IC.edit+'</button>':"")+'</div></section>'+
-   '<div class="tiles t4">'+tile(T("면허","Права","Class"),esc(licN(d.lic)))+tile(T("경력","Стаж","Exp."),exp||"—")+tile(T("갱신","Продл.","Renew"),d.renew?ddTag(dayDiff(t,d.renew)):"—")+tile(T("차","Авто","Car"),mc?esc(mc.name):"—")+'</div>'+
+   '<div class="tiles t4">'+tile(T("면허","Права","Class"),esc(licS(d.lic)))+tile(T("경력","Стаж","Exp."),exp||"—")+tile(T("갱신","Продл.","Renew"),d.renew?ddTag(dayDiff(t,d.renew)):"—")+tile(T("차","Авто","Car"),mc?esc(mc.name):"—")+'</div>'+
    '<div class="sum">'+tile(T("기록","Записи","Records"),String(L.length),"ck")+tile(lit?T("주유 L","Литры","Liters"):T("주유","Заправки","Refuels"),String(lit?Math.round(lit):L.filter(x=>x.kind==="fuel").length),"cf")+tile(T("지출","Расходы","Spent"),mshort(spent),"cs")+'</div>'+
    '<div class="ach">'+achievements(k).map(([e,n,s,on])=>'<div class="'+(on?"on":"lk")+'"><div class="e">'+e+'</div><b>'+n+'</b><small>'+s+'</small></div>').join("")+'</div>';
 }
