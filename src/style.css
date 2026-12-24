@@ -340,3 +340,6 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 .big-logo{letter-spacing:2px}
 .logo i,.big-logo i{font-style:normal}
 .menu button.it.danger{color:var(--r)}
+.tgonly{display:flex;flex-direction:column;gap:12px;padding:6px 0}
+.tgonly .tgn{text-align:center;opacity:.75}
+.tgonly .tgbtn{height:52px;font-size:16px}
