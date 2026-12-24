@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "2.1"
+  VERSION: "2.1.1"
 };
 
 /* ---------- utils ---------- */
@@ -356,7 +356,7 @@ function rDriver(v){
   const L=all("log").filter(r=>r.by===k).map(lg),spent=L.reduce((a,x)=>a+x.amount,0),lit=L.filter(x=>x.kind==="fuel").reduce((a,x)=>a+x.liters,0);
   const yrs=d.licDate?Math.max(0,Math.floor(dayDiff(d.licDate,t)/365.25)):null,mc=carOf(d.car),canEdit=k===SESS.me||SESS.mode!=="cloud";
   v.innerHTML='<div class="chips">'+ds.map(x=>'<button class="sk'+(x.key===k?" on":"")+'" data-drv="'+esc(x.key)+'">'+(x.avatar||"")+" "+esc(x.name)+(x.key===SESS.me?" ◂":"")+'</button>').join("")+(SESS.mode!=="cloud"?'<button class="sk add" data-newdrv>＋</button>':"")+'</div>'+
-   '<section class="hud"><div class="dcard"><div class="avw"><div class="av">'+(d.avatar||"😎")+'</div></div><div class="dn"><b>'+esc(d.name)+'</b><i>'+(d.nick?'"'+esc(d.nick)+'"':(d.motto?esc(d.motto):"&nbsp;"))+'</i><span class="rank">'+rk[2].toUpperCase()+'</span>'+
+   '<section class="hud"><div class="dcard"><div class="avw"><div class="av">'+(d.avatar||"😎")+'</div></div><div class="dn"><b>'+esc(d.name)+'</b><span class="rank">'+rk[2].toUpperCase()+'</span>'+
    '<div class="xp"><div class="lv"><span>УРОВЕНЬ <b>'+lv+'</b></span><span>'+(xp-lo)+'/'+(hi-lo)+' ОП</span></div><div class="xpbar"><i style="width:'+Math.round((xp-lo)/(hi-lo)*100)+'%"></i></div></div></div>'+
    (canEdit?'<button class="ibtn" data-editdrv="'+esc(k)+'" style="align-self:flex-start">'+IC.edit+'</button>':"")+'</div></section>'+
    '<div class="tiles t4">'+tile(T("면허","Права","Class"),esc(licN(d.lic)))+tile(T("경력","Стаж","Exp."),yrs!=null?yrs+T("년"," л"," y"):"—")+tile(T("갱신","Продл.","Renew"),d.renew?ddTag(dayDiff(t,d.renew)):"—")+tile(T("차","Авто","Car"),mc?esc(mc.name):"—")+'</div>'+
@@ -384,11 +384,11 @@ function buildModals(){
    '<div class="f"><label for="cMemo">'+T("메모","Заметка","Note")+'</label><input id="cMemo" maxlength="80" placeholder="'+T("보험사, 정비소 연락처 등","страховая, телефон сервиса…","insurer, garage phone…")+'"></div>'+btns("cDel")+'</form></div>'+
   '<div class="back" id="drvM"><form novalidate class="modal" id="drvF" autocomplete="off"><div class="mh"><h3>🪪 '+T("드라이버 프로필","Профиль водителя","Driver profile")+'</h3><button type="button" class="ibtn x" data-close aria-label="close">✕</button></div>'+
    '<div class="f"><label>'+T("아바타","Аватар","Avatar")+'</label><div class="pick" id="dAv"></div></div>'+
-   '<div class="r2"><div class="f"><label for="dName">'+T("이름","Имя","Name")+'</label><input id="dName" maxlength="16"></div><div class="f"><label for="dNick">'+T("닉네임","Позывной","Nickname")+'</label><input id="dNick" maxlength="20" placeholder="'+T("예: 새벽의 질주자","напр.: Ночной гонщик","e.g. Midnight Racer")+'"></div></div>'+
+   '<div class="f"><label for="dName">'+T("이름","Имя","Name")+'</label><input id="dName" maxlength="16"></div>'+
    '<div class="f"><label>'+T("면허 종류","Категория прав","License class")+'</label><div class="pick" id="dLic"></div></div>'+
    '<div class="r2"><div class="f"><label for="dLicD">'+T("면허 취득일","Права получены","License since")+'</label><div class="dw" data-ph="'+T("","дд.мм.гггг","dd.mm.yyyy")+'"><input id="dLicD" type="date" required></div></div><div class="f"><label for="dRen">'+T("갱신·적성검사 기한","Продлить до","Renew by")+'</label><div class="dw" data-ph="'+T("","дд.мм.гггг","dd.mm.yyyy")+'"><input id="dRen" type="date" required></div></div></div>'+
    '<div class="f"><label>'+T("주 차량","Моя машина","Main car")+'</label><div class="pick" id="dCar"></div></div>'+
-   '<div class="f"><label for="dMotto">'+T("한마디","Девиз","Motto")+'</label><input id="dMotto" maxlength="40"></div>'+btns(null)+'</form></div>'+
+   btns(null)+'</form></div>'+
   '<div class="back" id="cycM"><form novalidate class="modal" id="cycF" autocomplete="off"><div class="mh"><h3 id="cycT"></h3><button type="button" class="ibtn x" data-close aria-label="close">✕</button></div><div class="note" style="margin:-4px 0 8px">'+T("둘 중 먼저 오는 쪽으로 미션이 떠요. 빈칸 = 사용 안 함","Миссия появится по тому, что наступит раньше. Пусто = не следить","Whichever comes first triggers the mission. Empty = off")+'</div><div id="cycL"></div>'+
    '<div class="btns"><button type="button" id="cycReset">'+T("기본값","По умолч.","Defaults")+'</button><button type="button" data-close>'+T("취소","Отмена","Cancel")+'</button><button type="submit" class="go">'+T("저장","Сохранить","Save")+'</button></div></form></div>'+
   '<div class="back" id="menuM"><div class="modal menu"><div class="mh"><h3>⚙️ '+T("설정","Настройки","Settings")+'</h3><button class="ibtn" data-close>✕</button></div><div id="menuBody"></div></div></div>';
@@ -460,7 +460,7 @@ function drvPicks(){$("dAv").innerHTML=AVS.map(a=>'<button type="button" data-da
   $("dLic").innerHTML=LICS.map(l=>'<button type="button" data-dl="'+l+'" class="'+(D.lic===l?"on":"")+'">'+licN(l)+'</button>').join("");
   $("dCar").innerHTML=cars().map(c=>'<button type="button" data-dc="'+esc(c.key)+'" class="'+(D.car===c.key?"on":"")+'">'+esc(c.name)+'</button>').join("")||'<span class="note">-</span>'}
 function openDrv(key,onDone){const d=drvOf(key);D={key,av:d&&d.avatar||"😎",lic:d&&d.lic||"",car:d&&d.car||"",done:onDone};
-  $("dName").value=d?d.name||"":"";$("dNick").value=d&&d.nick||"";$("dLicD").value=d&&d.licDate||"";$("dRen").value=d&&d.renew||"";$("dMotto").value=d&&d.motto||"";
+  $("dName").value=d?d.name||"":"";$("dLicD").value=d&&d.licDate||"";$("dRen").value=d&&d.renew||"";
   drvPicks();$("drvM").classList.add("show")}
 function cycDraw(get){$("cycL").innerHTML=TRACK.map(c=>{const[k,m]=get(c);return'<div class="cyc"><span>'+EMO[c]+" "+catN(c)+'</span><input data-ck2="'+c+'" inputmode="numeric" value="'+(k?num(k):"")+'" placeholder="-"><small>km</small><input data-cm="'+c+'" inputmode="numeric" value="'+(m||"")+'" placeholder="-"><small>'+T("개월","мес","mo")+'</small></div>'}).join("")}
 function openCyc(car){cycCar=car;$("cycT").textContent="⚙ "+T("교체 주기","Интервалы","Intervals")+" · "+(carOf(car)||{}).name;cycDraw(c=>intv(car,c));$("cycM").classList.add("show")}
@@ -499,7 +499,7 @@ function bindModals(){
     V.car=null;$("carM").classList.remove("show");toast(T("차량을 삭제했어요","Машина удалена","Car deleted"))});
   $("drvF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.da){D.av=b.dataset.da;drvPicks()}else if(b.dataset.dl){D.lic=b.dataset.dl;drvPicks()}else if(b.dataset.dc){D.car=D.car===b.dataset.dc?"":b.dataset.dc;drvPicks()}});
   $("drvF").addEventListener("submit",e=>{e.preventDefault();const name=$("dName").value.trim();if(!name){$("dName").focus();return}const prev=RECS.get("driver-"+D.key);
-    put({id:"driver-"+D.key,type:"driver",car:D.key,date:today(),by:D.key,createdAt:prev?prev.createdAt:0,data:{name,nick:$("dNick").value.trim(),avatar:D.av,lic:D.lic,licDate:$("dLicD").value,renew:$("dRen").value,car:D.car,motto:$("dMotto").value.trim()}});
+    put({id:"driver-"+D.key,type:"driver",car:D.key,date:today(),by:D.key,createdAt:prev?prev.createdAt:0,data:{name,nick:(prev&&prev.data&&prev.data.nick)||"",avatar:D.av,lic:D.lic,licDate:$("dLicD").value,renew:$("dRen").value,car:D.car,motto:(prev&&prev.data&&prev.data.motto)||""}});
     $("drvM").classList.remove("show");V.drv=D.key;toast("🪪 "+T("저장했어요","Сохранено","Saved"));if(D.done)D.done(D.key)});
   $("cycL").addEventListener("input",e=>{if(e.target.dataset.ck2)fmtIn(e.target)});
   $("cycReset").addEventListener("click",()=>cycDraw(c=>DEF[c]));
