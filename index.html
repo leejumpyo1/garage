@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="REDLINE">
-<title>REDLINE · Car care, game on</title>
+<meta name="apple-mobile-web-app-title" content="Мой гараж">
+<title>Мой гараж — уход за машиной как в игре</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Russo+One&family=Exo+2:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#02060c;--c:#3ef2ff;--c2:#00a8ff;--m:#ff3d81;--o:#ffb020;--r:#ff3b4e;--g:#3dffa8;--y:#ffe14d;--txt:#e3fbff;--sub:#6e98ab;--line:rgba(62,242,255,.2);--line2:rgba(62,242,255,.45);
 --panel:linear-gradient(180deg,rgba(16,46,66,.55),rgba(5,16,26,.65));--hud:"Orbitron","Exo 2",sans-serif;--ui:"Exo 2","Noto Sans KR",system-ui,sans-serif;
@@ -350,12 +350,18 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 
 .sk.plus{width:40px;padding:0;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--m),#ff7aa8);border-color:transparent;box-shadow:0 0 12px rgba(255,61,129,.45);display:grid;place-items:center}
 .tgbtn{width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:10px;background:#229ED9;color:#fff;font-weight:800;font-size:15px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);box-shadow:0 0 16px rgba(34,158,217,.4)}
+
+/* русское название */
+.logo,.big-logo{font-family:"Russo One","Orbitron",sans-serif;font-weight:400}
+.logo{letter-spacing:1.5px;font-size:19px}
+.big-logo{letter-spacing:2px}
+.logo i,.big-logo i{font-style:normal}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
-    <div class="logo">RED<i>LINE</i></div>
+    <div class="logo">МОЙ <i>ГАРАЖ</i></div>
     <div class="gname" id="gName"></div>
     <span class="net" id="net" hidden></span>
     <button class="ibtn" id="menuBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
@@ -390,7 +396,7 @@ html[lang=ru] .tab .n,html[lang=ru] .pitw .n{font-family:var(--ui);font-weight:7
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.9.1"
+  VERSION: "2.0"
 };
 
 /* ---------- utils ---------- */
@@ -909,7 +915,7 @@ function openMenu(){
    '<button class="it" data-m="csv">📤 '+T("기록 내보내기 (CSV)","Экспорт записей (CSV)","Export records (CSV)")+'</button>'+
    '<button class="it" data-m="sync">🔄 '+T("지금 동기화","Синхронизировать","Sync now")+'</button>'+
    '<button class="it" data-m="out" style="color:var(--orange)">🚪 '+(SESS.mode==="demo"?T("체험 끝내기","Выйти из демо","Exit demo"):T("로그아웃","Выйти","Log out"))+'</button>'+
-   '<div class="note" style="margin-top:12px;text-align:center">REDLINE v'+CFG.VERSION+'</div>';
+   '<div class="note" style="margin-top:12px;text-align:center">Мой гараж v'+CFG.VERSION+'</div>';
   $("menuM").classList.add("show")}
 async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setLang(lb.dataset.lang);render();openMenu();return}
   const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
@@ -919,7 +925,7 @@ async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setL
   if(m==="who"){SESS.me="";saveSess();showStart("driver")}
   if(m==="sync"){toast("🔄");await refresh();toast(online?T("최신 상태예요","Всё актуально","Up to date"):T("연결할 수 없어요","Нет связи","Can't connect"))}
   if(m==="csv"){const rows=[[T("날짜","Дата","Date"),T("차량","Машина","Car"),T("구분","Тип","Type"),T("항목","Пункт","Item"),T("금액","Сумма","Amount"),"L/kWh","km",T("메모","Заметка","Note"),T("기록자","Кто","By")]].concat(logs("all").map(x=>[x.date,(carOf(x.car)||{}).name||x.car,x.kind==="fuel"?fuelWord(x.car):T("정비","Сервис","Service"),x.cat?catN(x.cat):"",x.amount,x.liters||"",x.odo||"",x.memo||"",(drvOf(x.by)||{}).name||x.by]));
-    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="redline-"+today()+".csv";a.click()}
+    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="moy-garazh-"+today()+".csv";a.click()}
   if(m==="out"){if(OUT.length&&!confirm(T("업로드 안 된 기록 "+OUT.length+"건이 있어요. 나갈까요?","Не отправлено записей: "+OUT.length+". Всё равно выйти?",OUT.length+" records not uploaded yet. Log out anyway?")))return;
     if(SESS.mode==="cloud")try{await sbc().auth.signOut()}catch(err){}
     if(SESS.mode==="demo"){ls.del("gar-demo");demoMem=null}
@@ -932,7 +938,7 @@ function showStart(step){$("start").classList.add("show");$("tabs").classList.ad
 function hideStart(){$("start").classList.remove("show");$("tabs").classList.remove("hide");$("app").classList.remove("hide")}
 function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만 바꿈)
   const s=$("startIn");if($("lockup"))return;
-  s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo"><span id="lgTxt">RED<i>LINE</i></span></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
+  s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo"><span id="lgTxt">МОЙ <i>ГАРАЖ</i></span></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
 function paintLangs(step){$("sLangs").innerHTML="";
   $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
 // 위쪽 빈 공간(언어 버튼 아래 ~ 폼 위)을 로고+타코미터로 꽉 채움

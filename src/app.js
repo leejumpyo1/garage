@@ -6,7 +6,7 @@
 const CFG = {
   SUPABASE_URL: "https://qqrftmziieecklxtmthl.supabase.co",
   SUPABASE_KEY: "sb_publishable_QRPahF6kLFu_lZtyIdDBkA_V3wqqV37", // 공개용 키 — 데이터는 RLS로 차고별 보호
-  VERSION: "1.9.1"
+  VERSION: "2.0"
 };
 
 /* ---------- utils ---------- */
@@ -525,7 +525,7 @@ function openMenu(){
    '<button class="it" data-m="csv">📤 '+T("기록 내보내기 (CSV)","Экспорт записей (CSV)","Export records (CSV)")+'</button>'+
    '<button class="it" data-m="sync">🔄 '+T("지금 동기화","Синхронизировать","Sync now")+'</button>'+
    '<button class="it" data-m="out" style="color:var(--orange)">🚪 '+(SESS.mode==="demo"?T("체험 끝내기","Выйти из демо","Exit demo"):T("로그아웃","Выйти","Log out"))+'</button>'+
-   '<div class="note" style="margin-top:12px;text-align:center">REDLINE v'+CFG.VERSION+'</div>';
+   '<div class="note" style="margin-top:12px;text-align:center">Мой гараж v'+CFG.VERSION+'</div>';
   $("menuM").classList.add("show")}
 async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setLang(lb.dataset.lang);render();openMenu();return}
   const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
@@ -535,7 +535,7 @@ async function menuClick(e){const lb=e.target.closest("[data-lang]");if(lb){setL
   if(m==="who"){SESS.me="";saveSess();showStart("driver")}
   if(m==="sync"){toast("🔄");await refresh();toast(online?T("최신 상태예요","Всё актуально","Up to date"):T("연결할 수 없어요","Нет связи","Can't connect"))}
   if(m==="csv"){const rows=[[T("날짜","Дата","Date"),T("차량","Машина","Car"),T("구분","Тип","Type"),T("항목","Пункт","Item"),T("금액","Сумма","Amount"),"L/kWh","km",T("메모","Заметка","Note"),T("기록자","Кто","By")]].concat(logs("all").map(x=>[x.date,(carOf(x.car)||{}).name||x.car,x.kind==="fuel"?fuelWord(x.car):T("정비","Сервис","Service"),x.cat?catN(x.cat):"",x.amount,x.liters||"",x.odo||"",x.memo||"",(drvOf(x.by)||{}).name||x.by]));
-    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="redline-"+today()+".csv";a.click()}
+    const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="moy-garazh-"+today()+".csv";a.click()}
   if(m==="out"){if(OUT.length&&!confirm(T("업로드 안 된 기록 "+OUT.length+"건이 있어요. 나갈까요?","Не отправлено записей: "+OUT.length+". Всё равно выйти?",OUT.length+" records not uploaded yet. Log out anyway?")))return;
     if(SESS.mode==="cloud")try{await sbc().auth.signOut()}catch(err){}
     if(SESS.mode==="demo"){ls.del("gar-demo");demoMem=null}
@@ -548,7 +548,7 @@ function showStart(step){$("start").classList.add("show");$("tabs").classList.ad
 function hideStart(){$("start").classList.remove("show");$("tabs").classList.remove("hide");$("app").classList.remove("hide")}
 function shell(){ // 로고 + 패널 틀 (한 번만 만들고, 패널 내용만 바꿈)
   const s=$("startIn");if($("lockup"))return;
-  s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo"><span id="lgTxt">RED<i>LINE</i></span></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
+  s.innerHTML='<div class="langs" id="sLangs"></div><div class="lockup" id="lockup"><div class="big-logo"><span id="lgTxt">МОЙ <i>ГАРАЖ</i></span></div>'+TACHO+'<div class="tag" id="sTag"></div></div><div class="authp" id="authp"></div>'}
 function paintLangs(step){$("sLangs").innerHTML="";
   $("sTag").textContent=T("우리 차 관리, 게임처럼","Уход за машиной — как в игре","Car care. Game on.")}
 // 위쪽 빈 공간(언어 버튼 아래 ~ 폼 위)을 로고+타코미터로 꽉 채움

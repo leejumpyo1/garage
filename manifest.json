@@ -1,6 +1,6 @@
 {
-  "name": "REDLINE · Car care, game on",
-  "short_name": "REDLINE",
+  "name": "Мой гараж",
+  "short_name": "Мой гараж",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#02060c",
